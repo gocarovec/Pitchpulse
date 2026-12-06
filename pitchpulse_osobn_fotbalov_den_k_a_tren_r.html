@@ -1,0 +1,2145 @@
+<!DOCTYPE html>
+<html lang="cs" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>PitchPulse // TACTICAL HUD v3.6 Mobile</title>
+
+    <!-- iOS & Android Web App / PWA konfigurace -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="PitchPulse">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="PitchPulse">
+    <meta name="theme-color" content="#030712">
+    <meta name="format-detection" content="telephone=no">
+
+    <!-- Vlastní futuristická ikona pro plochu iOS i Android (SVG Data URI) -->
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23061326'/%3E%3Cstop offset='100%25' stop-color='%23030712'/%3E%3C/linearGradient%3E%3ClinearGradient id='neon' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2300f3ff'/%3E%3Cstop offset='100%25' stop-color='%2300ff88'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23bg)'/%3E%3Crect x='24' y='24' width='464' height='464' rx='92' fill='none' stroke='url(%23neon)' stroke-width='10' stroke-opacity='0.5'/%3E%3Ccircle cx='256' cy='256' r='140' fill='none' stroke='%2300f3ff' stroke-width='8' stroke-dasharray='40 20'/%3E%3Ccircle cx='256' cy='256' r='85' fill='none' stroke='%2300ff88' stroke-width='6'/%3E%3Cpolygon points='256,195 314,237 292,305 220,305 198,237' fill='url(%23neon)'/%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23030712'/%3E%3Cpolygon points='256,150 356,223 318,340 194,340 156,223' fill='%2300f3ff'/%3E%3C/svg%3E">
+
+    <!-- Načtení Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Futuristické fonty Orbitron, Rajdhani a JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Ikony Lucide (připnutá stabilní verze) -->
+    <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Rajdhani', 'sans-serif'],
+                        display: ['Orbitron', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        cyber: {
+                            cyan: '#00f3ff',
+                            emerald: '#00ff88',
+                            purple: '#bc13fe',
+                            amber: '#ffae00',
+                            bg: '#030712',
+                            panel: '#090f1d'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Futuristické pozadí s kybernetickou mřížkou a radiální září + podpora Safe Area (Android / iOS) */
+        body {
+            background-color: #030712;
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(0, 243, 255, 0.12) 0%, transparent 55%),
+                radial-gradient(circle at 85% 90%, rgba(0, 255, 136, 0.08) 0%, transparent 45%),
+                linear-gradient(rgba(0, 243, 255, 0.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 243, 255, 0.035) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+            background-attachment: fixed;
+            color-scheme: dark;
+            padding-bottom: env(safe-area-inset-bottom);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        header {
+            padding-top: env(safe-area-inset-top);
+        }
+
+        /* Sci-fi HUD panely s jemným skleněným efektem a neonovým lemem */
+        .hud-panel {
+            background: linear-gradient(145deg, rgba(13, 21, 38, 0.88) 0%, rgba(6, 11, 22, 0.94) 100%);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 243, 255, 0.22);
+            box-shadow: 0 0 25px rgba(0, 243, 255, 0.05), inset 0 0 15px rgba(0, 243, 255, 0.03);
+            position: relative;
+        }
+
+        /* Zkosené futuristické rohy pro hlavní karty */
+        .hud-cut {
+            clip-path: polygon(
+                0 12px, 12px 0, 
+                calc(100% - 12px) 0, 100% 12px, 
+                100% calc(100% - 12px), calc(100% - 12px) 100%, 
+                12px 100%, 0 calc(100% - 12px)
+            );
+        }
+
+        /* Neonové záře */
+        .neon-text-cyan {
+            text-shadow: 0 0 10px rgba(0, 243, 255, 0.6);
+        }
+        .neon-text-emerald {
+            text-shadow: 0 0 10px rgba(0, 255, 136, 0.6);
+        }
+        .neon-border-emerald {
+            border-color: rgba(0, 255, 136, 0.45);
+            box-shadow: 0 0 18px rgba(0, 255, 136, 0.15);
+        }
+
+        /* Aktivní záložka v navigaci */
+        .tab-active {
+            color: #00f3ff !important;
+            background: linear-gradient(180deg, rgba(0, 243, 255, 0.02) 0%, rgba(0, 243, 255, 0.15) 100%);
+            border-bottom: 2px solid #00f3ff;
+            text-shadow: 0 0 8px rgba(0, 243, 255, 0.7);
+        }
+
+        /* Futuristické vstupy – font-size min. 16px na mobilu zabraňuje nechtěnému zoomování */
+        .cyber-input {
+            background: rgba(3, 7, 18, 0.9);
+            border: 1px solid rgba(0, 243, 255, 0.25);
+            color: #e2e8f0;
+            color-scheme: dark;
+            font-size: 16px;
+            transition: all 0.2s ease;
+        }
+        @media (min-width: 640px) {
+            .cyber-input {
+                font-size: 0.875rem;
+            }
+        }
+        .cyber-input option {
+            background-color: #060b16;
+            color: #e2e8f0;
+        }
+        .cyber-input:focus {
+            outline: none;
+            border-color: #00f3ff;
+            box-shadow: 0 0 12px rgba(0, 243, 255, 0.25);
+        }
+
+        /* Skrytí horizontálního scrollbaru v navigaci */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Vlastní scrollbar */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #030712; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 243, 255, 0.35); 
+            border-radius: 2px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00f3ff; 
+        }
+    </style>
+</head>
+<body class="text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-cyan-500/30 selection:text-cyan-200 overflow-x-hidden">
+
+    <!-- Horní HUD lišta -->
+    <header class="bg-slate-950/90 backdrop-blur-xl border-b border-cyan-500/30 sticky top-0 z-40 shadow-[0_4px_30px_rgba(0,243,255,0.08)]">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+                <!-- Hexagon/Sci-fi logo -->
+                <div class="w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-lg bg-cyan-950/80 border border-cyan-400/60 flex items-center justify-center shadow-[0_0_15px_rgba(0,243,255,0.3)] relative">
+                    <div class="absolute -top-1 -left-1 w-2 h-2 border-t-2 border-l-2 border-emerald-400"></div>
+                    <div class="absolute -bottom-1 -right-1 w-2 h-2 border-b-2 border-r-2 border-emerald-400"></div>
+                    <i data-lucide="cpu" class="w-5 h-5 sm:w-6 sm:h-6 text-cyan-400"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <h1 class="font-display font-bold text-base sm:text-xl tracking-wider text-white flex items-center gap-2">
+                        <span>PITCH<span class="text-cyan-400 neon-text-cyan">PULSE</span></span>
+                        <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-400/40 tracking-widest shrink-0">HUD 3.6</span>
+                    </h1>
+                    <div class="flex items-center gap-2 mt-0.5 min-w-0">
+                        <span class="w-2 h-2 shrink-0 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_#00ff88]"></span>
+                        <p id="header-player-subtitle" class="text-[11px] sm:text-xs font-mono text-cyan-200/80 tracking-wide truncate">INICIALIZACE SYSTÉMU...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tlačítka v hlavičce -->
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="android-install-btn" onclick="triggerAndroidInstall()" class="hidden flex items-center gap-1.5 bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-200 px-2.5 sm:px-3 py-2 rounded-lg text-xs font-mono font-bold uppercase tracking-wider transition border border-cyan-400 shadow-[0_0_15px_rgba(0,243,255,0.25)]" title="Nainstalovat aplikaci do Androidu">
+                    <i data-lucide="smartphone-charging" class="w-4 h-4 text-cyan-300 shrink-0"></i>
+                    <span>Instalovat</span>
+                </button>
+                <button onclick="requestDemoData()" class="flex items-center gap-1.5 bg-emerald-950/60 hover:bg-emerald-900/60 text-emerald-300 px-2.5 sm:px-3 py-2 rounded-lg text-xs font-mono font-bold uppercase tracking-wider transition border border-emerald-500/40 hover:border-emerald-400 shadow-[0_0_15px_rgba(0,255,136,0.12)]" title="Načíst testovací data sezóny útočníka">
+                    <i data-lucide="flask-conical" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                    <span class="hidden md:inline">Demo Data (ST)</span>
+                </button>
+                <button onclick="openProfileModal()" class="flex items-center gap-2 bg-cyan-950/60 hover:bg-cyan-900/60 text-cyan-300 px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold tracking-wider uppercase transition border border-cyan-500/40 hover:border-cyan-400 shadow-[0_0_15px_rgba(0,243,255,0.12)]">
+                    <i data-lucide="sliders" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                    <span class="hidden sm:inline">Profil</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Navigační HUD záložky -->
+        <nav class="max-w-6xl mx-auto px-2 sm:px-4 grid grid-cols-4 sm:flex sm:overflow-x-auto no-scrollbar border-t border-cyan-500/15">
+            <button onclick="switchTab('dashboard')" id="nav-dashboard" class="tab-btn tab-active flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1 sm:gap-2 px-1 sm:px-4 py-2.5 sm:py-3 text-[11px] sm:text-sm font-bold tracking-wider uppercase whitespace-nowrap transition hover:text-cyan-300">
+                <i data-lucide="radar" class="w-4 h-4 shrink-0"></i>
+                <span class="sm:hidden">HUD</span>
+                <span class="hidden sm:inline">HUD & Analytik</span>
+            </button>
+            <button onclick="switchTab('training')" id="nav-training" class="tab-btn text-slate-400 flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1 sm:gap-2 px-1 sm:px-4 py-2.5 sm:py-3 text-[11px] sm:text-sm font-bold tracking-wider uppercase whitespace-nowrap transition hover:text-cyan-300">
+                <i data-lucide="crosshair" class="w-4 h-4 shrink-0"></i>
+                <span class="truncate">Trénink</span>
+            </button>
+            <button onclick="switchTab('gym')" id="nav-gym" class="tab-btn text-slate-400 flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1 sm:gap-2 px-1 sm:px-4 py-2.5 sm:py-3 text-[11px] sm:text-sm font-bold tracking-wider uppercase whitespace-nowrap transition hover:text-cyan-300">
+                <i data-lucide="zap" class="w-4 h-4 shrink-0"></i>
+                <span class="truncate">Bio-Fitko</span>
+            </button>
+            <button onclick="switchTab('matches')" id="nav-matches" class="tab-btn text-slate-400 flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1 sm:gap-2 px-1 sm:px-4 py-2.5 sm:py-3 text-[11px] sm:text-sm font-bold tracking-wider uppercase whitespace-nowrap transition hover:text-cyan-300">
+                <i data-lucide="activity" class="w-4 h-4 shrink-0"></i>
+                <span class="truncate">Zápasy</span>
+            </button>
+        </nav>
+    </header>
+
+    <!-- Hlavní obsah aplikace -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+
+        <!-- Banner s návodem pro instalaci na mobil (zobrazí se v prohlížeči na Androidu nebo iOS, pokud ještě není nainstalováno) -->
+        <div id="mobile-install-banner" class="hidden mb-5 hud-panel rounded-xl p-3.5 border border-cyan-400/50 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="p-2 rounded-lg bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 shrink-0">
+                    <i data-lucide="smartphone" class="w-5 h-5"></i>
+                </div>
+                <div id="mobile-install-text" class="text-xs text-slate-200 leading-snug">
+                    <!-- Vyplní JS podle Android / iOS -->
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="banner-install-action" onclick="triggerAndroidInstall()" class="hidden px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-xs font-mono font-bold uppercase">Instalovat</button>
+                <button onclick="dismissMobileBanner()" class="text-slate-400 hover:text-white p-1" title="Zavřít">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- SEKCE 1: DASHBOARD & ANALÝZA POSTU         -->
+        <!-- ========================================== -->
+        <section id="tab-dashboard" class="tab-content space-y-6">
+            
+            <!-- Karty rychlých statistik -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <div class="hud-panel hud-cut p-3.5 sm:p-4 border-l-2 border-l-emerald-400 min-w-0">
+                    <div class="flex items-center justify-between text-cyan-300/70 mb-1.5 gap-1">
+                        <span id="stat-label-mga" class="text-[11px] sm:text-xs font-bold uppercase tracking-widest truncate">Zápasy / G / A</span>
+                        <i data-lucide="trophy" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                    </div>
+                    <div id="stat-summary-mga" class="font-display text-lg sm:text-2xl font-bold text-white neon-text-emerald truncate">0 / 0 / 0</div>
+                    <div id="stat-summary-rating" class="text-[11px] font-mono text-emerald-400 mt-1 truncate">RATING: -</div>
+                </div>
+
+                <div class="hud-panel hud-cut p-3.5 sm:p-4 border-l-2 border-l-cyan-400 min-w-0">
+                    <div class="flex items-center justify-between text-cyan-300/70 mb-1.5 gap-1">
+                        <span class="text-[11px] sm:text-xs font-bold uppercase tracking-widest truncate">Tréninky (Post/Celk.)</span>
+                        <i data-lucide="calendar-check" class="w-4 h-4 text-cyan-400 shrink-0"></i>
+                    </div>
+                    <div id="stat-summary-trainings" class="font-display text-lg sm:text-2xl font-bold text-white neon-text-cyan truncate">0 / 0</div>
+                    <div id="stat-summary-feeling" class="text-[11px] font-mono text-cyan-300/80 mt-1 truncate">INDEX VÝKONU: - / 10</div>
+                </div>
+
+                <div class="hud-panel hud-cut p-3.5 sm:p-4 border-l-2 border-l-amber-400 min-w-0">
+                    <div class="flex items-center justify-between text-cyan-300/70 mb-1.5 gap-1">
+                        <span class="text-[11px] sm:text-xs font-bold uppercase tracking-widest truncate">Fyzická Data</span>
+                        <i data-lucide="flame" class="w-4 h-4 text-amber-400 shrink-0"></i>
+                    </div>
+                    <div id="stat-summary-gym" class="font-display text-lg sm:text-2xl font-bold text-white truncate">0</div>
+                    <div id="stat-summary-top-lift" class="text-[11px] font-mono text-amber-300/80 mt-1 truncate">POSLEDNÍ: -</div>
+                </div>
+
+                <div class="hud-panel hud-cut p-3.5 sm:p-4 border-l-2 border-l-purple-400 min-w-0">
+                    <div class="flex items-center justify-between text-cyan-300/70 mb-1.5 gap-1">
+                        <span class="text-[11px] sm:text-xs font-bold uppercase tracking-widest truncate">Soutěž / Úroveň</span>
+                        <i data-lucide="shield-alert" class="w-4 h-4 text-purple-400 shrink-0"></i>
+                    </div>
+                    <div id="stat-summary-level" class="font-display text-xs sm:text-base font-bold text-white leading-tight break-words">-</div>
+                    <div id="stat-summary-position" class="text-[11px] font-mono text-purple-300 mt-1 truncate">POST: -</div>
+                </div>
+            </div>
+
+            <!-- Hlavní panel: Chytrý taktický analytik a analýza chyb na postu -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                
+                <!-- Levý sloupec (2/3): Doporučení trenéra na míru -->
+                <div class="lg:col-span-2 hud-panel rounded-xl p-5 sm:p-6 neon-border-emerald relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-16 h-16 bg-gradient-to-bl from-emerald-500/15 to-transparent pointer-events-none"></div>
+                    
+                    <div class="flex flex-wrap items-start justify-between gap-3 mb-5 border-b border-cyan-500/20 pb-4">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="p-2.5 bg-emerald-500/10 border border-emerald-400/50 rounded-lg text-emerald-400 shadow-[0_0_15px_rgba(0,255,136,0.2)] shrink-0">
+                                <i data-lucide="brain-circuit" class="w-6 h-6"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h2 class="font-display text-sm sm:text-lg font-bold text-white tracking-wide uppercase truncate">Taktický Analytik & Metodika</h2>
+                                <p class="text-[11px] font-mono text-cyan-300/70 truncate">VYHODNOCENÍ POSTU, ÚROVNĚ, NOHY A CHYB</p>
+                            </div>
+                        </div>
+                        <button onclick="generateCoachAdvice()" class="text-xs font-mono uppercase tracking-wider bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/50 px-3 py-1.5 rounded-lg font-semibold transition flex items-center gap-1.5 shrink-0 shadow-[0_0_10px_rgba(0,255,136,0.15)]">
+                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Přepočítat
+                        </button>
+                    </div>
+
+                    <div id="coach-analysis-container" class="space-y-4">
+                        <!-- Dynamicky generovaný obsah analytika -->
+                    </div>
+                </div>
+
+                <!-- Pravý sloupec (1/3): Nejčastější chyby na postu -->
+                <div class="hud-panel rounded-xl p-5 sm:p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-1 gap-2">
+                            <h3 class="font-display text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2 truncate">
+                                <i data-lucide="alert-octagon" class="w-4 h-4 text-amber-400 shrink-0"></i> Detektor Slabých Míst
+                            </h3>
+                            <span class="text-[10px] font-mono text-amber-400 border border-amber-400/30 px-1.5 py-0.5 rounded bg-amber-500/10 shrink-0">POST</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mb-5">Frekvence chyb pro tvůj aktuální post</p>
+                        
+                        <div id="mistakes-chart-container" class="space-y-3.5">
+                            <!-- Dynamický seznam nejčastějších chyb -->
+                        </div>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-cyan-500/20">
+                        <button onclick="switchTab('training')" class="w-full py-2.5 px-4 bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/50 text-cyan-300 text-xs font-display font-bold uppercase tracking-wider rounded-lg transition flex items-center justify-center gap-2 shadow-[0_0_15px_rgba(0,243,255,0.1)]">
+                            <i data-lucide="plus-square" class="w-4 h-4"></i> Nový Záznam Tréninku
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Poslední aktivita -->
+            <div class="hud-panel rounded-xl p-5 sm:p-6">
+                <h3 class="font-display text-sm font-bold text-white uppercase tracking-wider mb-4 flex items-center gap-2">
+                    <i data-lucide="terminal" class="w-4 h-4 text-cyan-400"></i> Systémový Log Aktivity (Chronologicky)
+                </h3>
+                <div id="recent-activity-list" class="space-y-2.5">
+                    <!-- Poslední záznamy -->
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ========================================== -->
+        <!-- SEKCE 2: FOTBALOVÝ TRÉNINK & CHYBY         -->
+        <!-- ========================================== -->
+        <section id="tab-training" class="tab-content hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Formulář pro zápis tréninku (5 sloupců) -->
+                <div class="lg:col-span-5 hud-panel rounded-xl p-5 sm:p-6 h-fit">
+                    <h2 class="font-display text-base font-bold text-white uppercase tracking-wider mb-1 flex items-center gap-2">
+                        <i data-lucide="crosshair" class="w-5 h-5 text-emerald-400"></i> Záznam Tréninkové Jednotky
+                    </h2>
+                    <p class="text-xs text-slate-400 mb-5">Zadej parametry výkonu a označ taktické/technické chyby.</p>
+
+                    <form id="training-form" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-mono uppercase text-cyan-300/80 mb-1">Datum</label>
+                                <input type="date" id="tr-date" required class="w-full cyber-input rounded-lg px-3 py-2 font-mono">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-mono uppercase text-cyan-300/80 mb-1">Typ Jednotky</label>
+                                <select id="tr-type" class="w-full cyber-input rounded-lg px-3 py-2">
+                                    <option value="Týmový trénink">Týmový trénink</option>
+                                    <option value="Individuální technika">Individuální technika</option>
+                                    <option value="Taktika & Herní cvičení">Taktika & Herní cvičení</option>
+                                    <option value="Zakončení & Střelba">Zakončení & Střelba</option>
+                                    <option value="Rychlost & Obratnost">Rychlost & Obratnost</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="p-3 rounded-lg bg-slate-950/70 border border-cyan-500/20">
+                            <div class="flex justify-between items-center mb-1.5">
+                                <label class="text-xs font-mono uppercase text-cyan-300/80">Index Výkonu (Pocit)</label>
+                                <span id="tr-rating-val" class="font-display text-sm font-bold text-emerald-400 neon-text-emerald">7 / 10</span>
+                            </div>
+                            <input type="range" id="tr-rating" min="1" max="10" value="7" oninput="document.getElementById('tr-rating-val').innerText = this.value + ' / 10'" class="w-full accent-emerald-400 cursor-pointer">
+                            <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-1">
+                                <span>01 // KRITICKÝ</span>
+                                <span>05 // STANDARD</span>
+                                <span>10 // OPTIMÁLNÍ</span>
+                            </div>
+                        </div>
+
+                        <!-- Dynamické checkboxy chyb podle zvoleného postu -->
+                        <div>
+                            <label class="block text-xs font-mono uppercase text-cyan-300/80 mb-2">
+                                Detekované Chyby <span id="tr-pos-badge" class="text-emerald-400 font-bold"></span>
+                            </label>
+                            <div id="position-mistakes-checkboxes" class="grid grid-cols-1 gap-2 max-h-52 overflow-y-auto pr-1">
+                                <!-- Vyplní JS podle postu hráče -->
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-mono uppercase text-cyan-300/80 mb-1">Taktické Poznámky</label>
+                            <textarea id="tr-notes" rows="3" maxlength="2000" placeholder="Zapiš postřehy z tréninku, úspěšnost přihrávek, pohyb bez míče..." class="w-full cyber-input rounded-lg px-3 py-2"></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400 text-emerald-300 font-display text-xs font-bold uppercase tracking-widest py-3 px-4 rounded-lg transition shadow-[0_0_20px_rgba(0,255,136,0.2)] flex items-center justify-center gap-2">
+                            <i data-lucide="database" class="w-4 h-4"></i> Uložit do Databáze
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Historie tréninků (7 sloupců) -->
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="flex items-center justify-between border-b border-cyan-500/20 pb-2">
+                        <h3 class="font-display text-sm font-bold text-white uppercase tracking-wider">Archiv Tréninkových Dat</h3>
+                        <span id="tr-count-badge" class="text-xs font-mono bg-cyan-950/80 border border-cyan-500/30 text-cyan-300 px-2.5 py-0.5 rounded">0 ZÁZNAMŮ</span>
+                    </div>
+                    <div id="training-history-list" class="space-y-3">
+                        <!-- Seznam uložených tréninků -->
+                    </div>
+                    <div id="tr-pagination" class="hidden pt-1"></div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- SEKCE 3: FITKO & FYZICKÉ TESTY             -->
+        <!-- ========================================== -->
+        <section id="tab-gym" class="tab-content hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Formulář pro fitko a fyzické testy -->
+                <div class="lg:col-span-5 hud-panel rounded-xl p-5 sm:p-6 h-fit">
+                    <h2 class="font-display text-base font-bold text-white uppercase tracking-wider mb-1 flex items-center gap-2">
+                        <i data-lucide="zap" class="w-5 h-5 text-amber-400"></i> Bio-Fitko & Fyzické Metriky
+                    </h2>
+                    <p class="text-xs text-slate-400 mb-5">Zaznamenej silové výkony, sprintové časy a kondiční testy.</p>
+
+                    <form id="gym-form" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-mono uppercase text-cyan-300/80 mb-1">Datum</label>
+                                <input type="date" id="gym-date" required class="w-full cyber-input rounded-lg px-3 py-2 font-mono">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-mono uppercase text-cyan-300/80 mb-1">Sektor</label>
+                                <select id="gym-category" class="w-full cyber-input rounded-lg px-3 py-2">
+                                    <option value="Síla (Nohy / Core)">Síla (Nohy / Core)</option>
+                                    <option value="Síla (Horní polovina)">Síla (Horní polovina)</option>
+                                    <option value="Rychlost & Sprinty">Rychlost & Sprinty</option>
+                                    <option value="Vytrvalost & Běh">Vytrvalost & Běh</option>
+                                    <option value="Výbušnost & Plyometrie">Výbušnost & Plyometrie</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-mono uppercase text-cyan-300/80 mb-1">Cvik / Testovací Protokol</label>
+                            <input type="text" id="gym-exercise" maxlength="100" required placeholder="Např. Dřep s osou, Sprint 30m, Cooperův test..." class="w-full cyber-input rounded-lg px-3 py-2">
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-mono uppercase text-cyan-300/80 mb-1">Hodnota / Čas / Váha</label>
+                                <input type="text" id="gym-value" maxlength="50" required placeholder="Např. 110 kg / 4.15 s" class="w-full cyber-input rounded-lg px-3 py-2 font-mono">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-mono uppercase text-cyan-300/80 mb-1">Objem (Série × Opak.)</label>
+                                <input type="text" id="gym-sets" maxlength="50" placeholder="Např. 4×6 nebo 30 m" class="w-full cyber-input rounded-lg px-3 py-2 font-mono">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-mono uppercase text-cyan-300/80 mb-1">Biometrická Poznámka</label>
+                            <input type="text" id="gym-notes" maxlength="1000" placeholder="Např. Vysoká výbušnost, rezerva 2 opakování..." class="w-full cyber-input rounded-lg px-3 py-2">
+                        </div>
+
+                        <button type="submit" class="w-full bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400 text-amber-300 font-display text-xs font-bold uppercase tracking-widest py-3 px-4 rounded-lg transition shadow-[0_0_20px_rgba(255,174,0,0.2)] flex items-center justify-center gap-2">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i> Zapsat Fyzický Výkon
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Přehled rekordů a historie fitka -->
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="flex items-center justify-between border-b border-cyan-500/20 pb-2">
+                        <h3 class="font-display text-sm font-bold text-white uppercase tracking-wider">Záznamy Silové & Kondiční Přípravy</h3>
+                        <span id="gym-count-badge" class="text-xs font-mono bg-cyan-950/80 border border-cyan-500/30 text-cyan-300 px-2.5 py-0.5 rounded">0 ZÁZNAMŮ</span>
+                    </div>
+                    <div id="gym-history-list" class="space-y-3">
+                        <!-- Seznam uložených výkonů -->
+                    </div>
+                    <div id="gym-pagination" class="hidden pt-1"></div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- SEKCE 4: ZÁPASOVÉ STATISTIKY               -->
+        <!-- ========================================== -->
+        <section id="tab-matches" class="tab-content hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Formulář pro zápis zápasu -->
+                <div class="lg:col-span-5 hud-panel rounded-xl p-5 sm:p-6 h-fit">
+                    <h2 class="font-display text-base font-bold text-white uppercase tracking-wider mb-1 flex items-center gap-2">
+                        <i data-lucide="activity" class="w-5 h-5 text-cyan-400"></i> Zápasová Telemetrie
+                    </h2>
+                    <p class="text-xs text-slate-400 mb-5">Zaznamenej odehrané minuty, produktivitu a hodnocení výkonu.</p>
+
+                    <form id="match-form" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-mono uppercase text-cyan-300/80 mb-1">Datum</label>
+                                <input type="date" id="m-date" required class="w-full cyber-input rounded-lg px-3 py-2 font-mono">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-mono uppercase text-cyan-300/80 mb-1">Soupeř / Skóre</label>
+                                <input type="text" id="m-opponent" maxlength="100" required placeholder="Např. SK Slavia B (2:1)" class="w-full cyber-input rounded-lg px-3 py-2">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-xs font-mono uppercase text-cyan-300/80 mb-1">Minuty</label>
+                                <input type="number" id="m-minutes" min="0" max="130" value="90" required class="w-full cyber-input rounded-lg px-3 py-2 font-mono">
+                            </div>
+                            <div>
+                                <label id="m-goals-label" class="block text-xs font-mono uppercase text-cyan-300/80 mb-1">Góly</label>
+                                <input type="number" id="m-goals" min="0" max="20" value="0" required class="w-full cyber-input rounded-lg px-3 py-2 font-mono">
+                            </div>
+                            <div>
+                                <label id="m-assists-label" class="block text-xs font-mono uppercase text-cyan-300/80 mb-1">Asistence</label>
+                                <input type="number" id="m-assists" min="0" max="20" value="0" required class="w-full cyber-input rounded-lg px-3 py-2 font-mono">
+                            </div>
+                        </div>
+
+                        <div class="p-3 rounded-lg bg-slate-950/70 border border-cyan-500/20">
+                            <div class="flex justify-between items-center mb-1.5">
+                                <label class="text-xs font-mono uppercase text-cyan-300/80">Zápasový Rating</label>
+                                <span id="m-rating-val" class="font-display text-sm font-bold text-cyan-400 neon-text-cyan">7.5 / 10</span>
+                            </div>
+                            <input type="range" id="m-rating" min="1" max="10" step="0.5" value="7.5" oninput="document.getElementById('m-rating-val').innerText = this.value + ' / 10'" class="w-full accent-cyan-400 cursor-pointer">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-mono uppercase text-cyan-300/80 mb-1">Analýza Utkání</label>
+                            <textarea id="m-notes" rows="2" maxlength="2000" placeholder="Klíčové momenty, úspěšnost soubojů, čisté konto, taktické chyby..." class="w-full cyber-input rounded-lg px-3 py-2"></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400 text-cyan-300 font-display text-xs font-bold uppercase tracking-widest py-3 px-4 rounded-lg transition shadow-[0_0_20px_rgba(0,243,255,0.2)] flex items-center justify-center gap-2">
+                            <i data-lucide="check-circle" class="w-4 h-4"></i> Uložit Zápasová Data
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Celkové statistiky a seznam zápasů -->
+                <div class="lg:col-span-7 space-y-4">
+                    <!-- Souhrnný banner aktuálního postu -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 hud-panel hud-cut p-4 text-center border-t-2 border-t-cyan-400">
+                        <div>
+                            <div id="tot-matches-label" class="text-[11px] font-mono uppercase text-cyan-300/70">Zápasy (Post)</div>
+                            <div id="tot-matches" class="font-display text-xl font-bold text-white">0</div>
+                        </div>
+                        <div>
+                            <div class="text-[11px] font-mono uppercase text-cyan-300/70">Minuty (Post)</div>
+                            <div id="tot-minutes" class="font-display text-xl font-bold text-white">0'</div>
+                        </div>
+                        <div>
+                            <div id="tot-goals-label" class="text-[11px] font-mono uppercase text-cyan-300/70">Góly</div>
+                            <div id="tot-goals" class="font-display text-xl font-bold text-emerald-400 neon-text-emerald">0</div>
+                        </div>
+                        <div>
+                            <div id="tot-assists-label" class="text-[11px] font-mono uppercase text-cyan-300/70">Asistence</div>
+                            <div id="tot-assists" class="font-display text-xl font-bold text-cyan-400 neon-text-cyan">0</div>
+                        </div>
+                    </div>
+
+                    <!-- Celoživotní kariérní lišta -->
+                    <div id="career-matches-bar" class="px-4 py-2.5 rounded-lg bg-slate-950/80 border border-cyan-500/20 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                        <span class="text-cyan-400 font-bold uppercase">CELÁ KARIÉRA:</span>
+                        <span id="career-matches-summary">0 zápasů // 0' // Rating: -</span>
+                    </div>
+
+                    <div id="match-history-list" class="space-y-3">
+                        <!-- Seznam odehraných zápasů -->
+                    </div>
+                    <div id="match-pagination" class="hidden pt-1"></div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================== -->
+    <!-- MODÁLNÍ OKNO: PROFIL HRÁČE A ÚROVEŇ        -->
+    <!-- ========================================== -->
+    <div id="profile-modal" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+        <div class="hud-panel hud-cut max-w-md w-full p-6 max-h-[90vh] overflow-y-auto border border-cyan-400/50 shadow-[0_0_50px_rgba(0,243,255,0.2)]">
+            <div class="flex items-center justify-between mb-4 border-b border-cyan-500/20 pb-3">
+                <h2 id="profile-modal-title" class="font-display text-base font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                    <i data-lucide="user-check" class="w-5 h-5 text-cyan-400"></i> Konfigurace Hráče
+                </h2>
+                <button id="close-modal-btn" onclick="closeProfileModal()" class="text-slate-400 hover:text-cyan-400 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-300 mb-5">Definuj svůj primární post a soutěžní úroveň. Historické záznamy zůstanou uchovány se svým původním kontextem.</p>
+
+            <form id="profile-form" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-mono uppercase text-cyan-300/80 mb-1">Identifikace (Jméno / Přezdívka)</label>
+                    <input type="text" id="prof-name" maxlength="60" required placeholder="Např. Jan Novák" class="w-full cyber-input rounded-lg px-3 py-2.5">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-mono uppercase text-cyan-300/80 mb-1">Primární Post na Hřišti</label>
+                    <select id="prof-position" class="w-full cyber-input rounded-lg px-3 py-2.5">
+                        <option value="GK">Brankář (GK)</option>
+                        <option value="CB">Střední obránce / Stoper (CB)</option>
+                        <option value="FB">Krajní obránce / Wingback (LB/RB)</option>
+                        <option value="CDM">Defenzivní záložník (CDM)</option>
+                        <option value="CM">Střední záložník (CM/CAM)</option>
+                        <option value="W">Křídlo (LW/RW)</option>
+                        <option value="ST">Útočník / Hrot (ST)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-mono uppercase text-cyan-300/80 mb-1">Soutěžní Úroveň</label>
+                    <select id="prof-level" class="w-full cyber-input rounded-lg px-3 py-2.5">
+                        <option value="amatér">Okresní / Amatérská soutěž (Hobby)</option>
+                        <option value="kraj">Krajský přebor / I.A - I.B třída</option>
+                        <option value="divize">Divize / ČFL / MSFL (Poloprofi)</option>
+                        <option value="akademie">Mládežnická akademie / Dorostenecká liga</option>
+                        <option value="profi">Profesionální úroveň (1. / 2. liga)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-mono uppercase text-cyan-300/80 mb-1">Dominantní Noha</label>
+                    <select id="prof-foot" class="w-full cyber-input rounded-lg px-3 py-2.5">
+                        <option value="Pravá">Pravá</option>
+                        <option value="Levá">Levá</option>
+                        <option value="Obě (Obounohý)">Obě (Obounohý)</option>
+                    </select>
+                </div>
+
+                <div class="pt-2 space-y-2.5">
+                    <button type="submit" class="w-full bg-cyan-500/25 hover:bg-cyan-500/35 border border-cyan-400 text-cyan-200 font-display text-xs font-bold uppercase tracking-widest py-3 px-4 rounded-lg transition shadow-[0_0_20px_rgba(0,243,255,0.25)]">
+                        Aktivovat Profil
+                    </button>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <button type="button" onclick="exportBackup()" class="w-full bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-300 font-mono text-[11px] uppercase tracking-wider py-2.5 px-3 rounded-lg transition flex items-center justify-center gap-1.5">
+                            <i data-lucide="download" class="w-3.5 h-3.5 text-cyan-400 shrink-0"></i> Stáhnout JSON
+                        </button>
+                        <button type="button" onclick="document.getElementById('backup-import').click()" class="w-full bg-slate-900/90 hover:bg-slate-800 border border-emerald-500/40 text-emerald-300 font-mono text-[11px] uppercase tracking-wider py-2.5 px-3 rounded-lg transition flex items-center justify-center gap-1.5">
+                            <i data-lucide="upload" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i> Obnovit JSON
+                        </button>
+                    </div>
+                    <input type="file" id="backup-import" accept=".json,application/json" class="hidden">
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- VLASTNÍ POTVRZOVACÍ HUD DIALOG             -->
+    <!-- ========================================== -->
+    <div id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+        <div class="hud-panel hud-cut max-w-sm w-full p-6 max-h-[90vh] overflow-y-auto border border-amber-400/60 shadow-[0_0_40px_rgba(255,174,0,0.2)]">
+            <div class="flex items-center gap-2.5 mb-3 text-amber-400">
+                <i data-lucide="alert-triangle" class="w-5 h-5 shrink-0"></i>
+                <h3 id="confirm-title" class="font-display text-sm font-bold uppercase tracking-wider">Potvrzení Akce</h3>
+            </div>
+            <p id="confirm-text" class="text-xs sm:text-sm text-slate-200 leading-relaxed mb-5"></p>
+            <div id="confirm-extra-actions" class="hidden mb-4">
+                <button type="button" onclick="exportBackup()" class="w-full py-2 px-3 rounded-lg bg-cyan-950/80 hover:bg-cyan-900/80 border border-cyan-500/40 text-cyan-300 text-xs font-mono uppercase flex items-center justify-center gap-2">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i> Nejprve stáhnout zálohu (JSON)
+                </button>
+            </div>
+            <div class="flex justify-end gap-2.5">
+                <button id="confirm-cancel-btn" type="button" class="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-mono uppercase">Zrušit</button>
+                <button id="confirm-ok-btn" type="button" class="px-4 py-2 rounded-lg bg-amber-500/25 hover:bg-amber-500/35 border border-amber-400 text-amber-200 text-xs font-display font-bold uppercase tracking-wider">Potvrdit</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Futuristická Toast notifikace -->
+    <div id="toast" class="fixed bottom-4 right-4 left-4 sm:left-auto sm:max-w-md bg-slate-950/95 border border-emerald-400/70 text-emerald-300 px-4 py-3 rounded-lg shadow-[0_0_25px_rgba(0,255,136,0.25)] transform translate-y-24 opacity-0 transition-all duration-300 z-50 flex items-center gap-2.5 text-xs font-mono uppercase tracking-wider">
+        <i data-lucide="terminal" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+        <span id="toast-message" class="break-words">SYSTÉM AKTUALIZOVÁN</span>
+    </div>
+
+    <!-- JAVASCRIPT LOGIKA APLIKACE -->
+    <script>
+        // ==========================================
+        // DATABÁZE ZNALOSTÍ PRO JEDNOTLIVÉ POSTY
+        // ==========================================
+        const POSITION_DATA = {
+            GK: {
+                name: "Brankář (GK)",
+                mistakes: [
+                    "Špatné postavení při střele z dálky",
+                    "Váhání při výběhu na centr",
+                    "Nepřesná rozehrávka nohou pod tlakem",
+                    "Vyrážení míče před sebe do nebezpečného prostoru",
+                    "Pozdní komunikace s obranou"
+                ],
+                advice: {
+                    "Špatné postavení při střele z dálky": "Trénuj tzv. 'zmenšování úhlu' a kontrolu postavení vůči tyčím při přesunu míče ze strany na stranu.",
+                    "Váhání při výběhu na centr": "Rozhodni se ve zlomku sekundy: buď jdeš naplno a křičíš 'Mám!', nebo zůstáváš na čáře. Půl-výběhy jsou nejhorší.",
+                    "Nepřesná rozehrávka nohou pod tlakem": "Před převzetím míče měj naskenované volné spoluhráče. Trénuj první dotek do volného prostoru mimo presujícího útočníka.",
+                    "Vyrážení míče před sebe do nebezpečného prostoru": "Zaměř se na zpevnění zápěstí a směřování těžkých střel vždy mimo osu branky – ideálně k rohovému praporku.",
+                    "Pozdní komunikace s obranou": "Buď hlasitým dirigentem. Dávej krátké a jasné pokyny ('Záda!', 'Vystup!', 'Zavři střed!') dříve, než soupeř přihraje."
+                },
+                generalTip: "Moderní brankář je 11. hráčem v poli. Kromě chytání věnuj 20 % tréninku hře nohama a rychlé reakci na první 3 metry."
+            },
+            CB: {
+                name: "Střední obránce / Stoper (CB)",
+                mistakes: [
+                    "Vystoupení z řady bez zajištění (díra za zády)",
+                    "Prohrané hlavičkové souboje / špatný odhad míče",
+                    "Zbytečné fauly v blízkosti vápna",
+                    "Pomalá rozehrávka / alibistické přihrávky",
+                    "Ztráta přehledu o útočníkovi za zády (ball-watching)"
+                ],
+                advice: {
+                    "Vystoupení z řady bez zajištění (díra za zády)": "Vystupuj proti hráči s míčem pouze tehdy, když máš jistotu, že tě druhý stoper nebo CDM zajišťuje.",
+                    "Prohrané hlavičkové souboje / špatný odhad míče": "Používej tělo k získání pozice ještě před výskokem. Vytlač útočníka z ideální dráhy letu míče.",
+                    "Zbytečné fauly v blízkosti vápna": "Když je útočník zády k bráně, nenech ho otočit, ale nefauluj. Stačí ho vytlačit do strany a zpomalit útok.",
+                    "Pomalá rozehrávka / alibistické přihrávky": "Hledej průnikové přihrávky mezi řady (na záložníky). Krátkým vyvezením míče o 5 metrů navážeš soupeře a uvolníš spoluhráče.",
+                    "Ztráta přehledu o útočníkovi za zády (ball-watching)": "Při centru do vápna se dívej střídavě na míč a na svého hráče. Udržuj s ním lehký fyzický kontakt rukou."
+                },
+                generalTip: "Jako stoper musíš číst hru o 2 vteřiny dopředu. Trénuj boční pohyb (couvání bokem) a dlouhé křižné pasy."
+            },
+            FB: {
+                name: "Krajní obránce / Wingback (LB/RB)",
+                mistakes: [
+                    "Pozdní návrat do obrany po útočném výpadu",
+                    "Špatné zavírání zadní tyče při centru z druhé strany",
+                    "Prohrané souboje 1v1 na kraji hřiště",
+                    "Nepřesné centry z běhu",
+                    "Špatné načasování náběhu za obranu"
+                ],
+                advice: {
+                    "Pozdní návrat do obrany po útočném výpadu": "Jakmile tým ztratí míč, tvůj první sprint zpět musí být na 100 % nejkratší cestou k vlastnímu vápnu.",
+                    "Špatné zavírání zadní tyče při centru z druhé strany": "Když je míč na opačném křídle, stahuj se až na úroveň malé vápna, abys pokryl nabíhajícího hráče na zadní tyči.",
+                    "Prohrané souboje 1v1 na kraji hřiště": "Sniž těžiště, natoč tělo tak, abys útočníka směřoval k postranní čáře nebo na jeho slabší nohu, a nevrhej se bezhlavě po míči.",
+                    "Nepřesné centry z běhu": "Před centrem zvedni hlavu. Někdy je mnohem nebezpečnější prudká přihrávka pod sebe na penaltu než vysoký centr naslepo.",
+                    "Špatné načasování náběhu za obranu": "Startuj do náběhu (overlap/underlap) přesně v momentě, kdy křídelník má míč pod kontrolou a chystá se přihrát."
+                },
+                generalTip: "Krajní bek potřebuje špičkovou opakovanou sprintovou vytrvalost. Zaměř se v kondici na intervalové sprinty a zpevnění kotníků."
+            },
+            CDM: {
+                name: "Defenzivní záložník (CDM)",
+                mistakes: [
+                    "Ztráta míče při otáčení se středem hřiště",
+                    "Nedostatečné skenování prostoru (nepodíval ses přes rameno)",
+                    "Nechání volného prostoru mezi obranou a zálohou",
+                    "Pomalý přepínací mód po ztrátě míče (re-pressing)",
+                    "Přehušťování prostoru (zbytečné sbíhání ke stoperům)"
+                ],
+                advice: {
+                    "Ztráta míče při otáčení se středem hřiště": "Pokud nevíš, co máš za zády, hraj na jeden dotek zpět nebo do strany. Otoč se jen tehdy, když sis prostor předem naskenoval.",
+                    "Nedostatečné skenování prostoru (nepodíval ses přes rameno)": "Zaveď si pravidlo: 2× se podívat přes rameno ještě předtím, než ti spoluhráč přihraje míč.",
+                    "Nechání volného prostoru mezi obranou a zálohou": "Tvoje hlavní zóna je tzv. 'kapsa' před stopery. Neustále posouvej své postavení podle toho, kde je míč.",
+                    "Pomalý přepínací mód po ztrátě míče (re-pressing)": "První 3 vteřiny po ztrátě jsou klíčové. Okamžitě napadni hráče s míčem nebo zavři přihrávkovou linii dopředu.",
+                    "Přehušťování prostoru (zbytečné sbíhání ke stoperům)": "Nesbíhej pro míč mezi stopery, pokud tě soupeř nepresuje ve dvou. Drž si pozici ve středu pole a nabízej se pod úhlem."
+                },
+                generalTip: "Jsi mozkem i štítem týmu. Tvůj první dotek musí vždy směřovat do otevřeného prostoru směrem dopředu."
+            },
+            CM: {
+                name: "Střední záložník (CM/CAM)",
+                mistakes: [
+                    "Zdržování hry (příliš mnoho doteků s míčem)",
+                    "Malá podpora útoku ve vápně (pozdní náběhy z druhé vlny)",
+                    "Ztráty v přečíslení / finální přihrávka",
+                    "Slabý důraz v osobních soubojích ve středu pole",
+                    "Statický pohyb bez míče (schovávání se za soupeře)"
+                ],
+                advice: {
+                    "Zdržování hry (příliš mnoho doteků s míčem)": "Ve středu pole je nejméně času. Trénuj hru na 2 doteky – prvním si míč nachystej do pohybu, druhým přihraj.",
+                    "Malá podpora útoku ve vápně (pozdní náběhy z druhé vlny)": "Když jde akce po straně, sprintuj do vápna na úroveň penalty. Právě odtud padá nejvíce gólů záložníků.",
+                    "Ztráty v přečíslení / finální přihrávka": "U finální přihrávky rozhoduje trpělivost a správná razance. Někdy je lepší ještě 2 metry navést míč a přilákat obránce.",
+                    "Slabý důraz v osobních soubojích ve středu pole": "Do souboje choď zpevněný (rameno na rameno) a využívej tělo k ochraně míče.",
+                    "Statický pohyb bez míče (schovávání se za soupeře)": "Po každé přihrávce udělej okamžitě 3–4 kroky do nového úhlu, aby ti spoluhráč mohl míč vrátit."
+                },
+                generalTip: "Rozdíl mezi průměrným a skvělým středním záložníkem je v orientaci v prostoru a schopnosti měnit tempo hry."
+            },
+            W: {
+                name: "Křídlo (LW/RW)",
+                mistakes: [
+                    "Neúspěšné driblinky 1v1 (předvídatelné kličky)",
+                    "Špatné rozhodování ve finální fázi (střela vs. přihrávka)",
+                    "Malá aktivita bez míče (čekání na míč do nohy)",
+                    "Nevypomáhání krajnímu bekovi v obraně",
+                    "Zavírání se do slepých uliček u lajny"
+                ],
+                advice: {
+                    "Neúspěšné driblinky 1v1 (předvídatelné kličky)": "Klička funguje díky změně rytmu a směru, ne díky složitým trikům. Zpomal obránce a pak prudce akceleruj.",
+                    "Špatné rozhodování ve finální fázi (střela vs. přihrávka)": "Když navážeš dva obránce, je vždy někdo volný. Trénuj zakončení na zadní tyč po navedení na střed.",
+                    "Malá aktivita bez míče (čekání na míč do nohy)": "Střídej nabídku do nohy s náběhem za obranu. Tím roztáhneš obranu soupeře a vytvoříš si prostor.",
+                    "Nevypomáhání krajnímu bekovi v obraně": "V moderním fotbale musí křídlo zdvojovat soupeřova beka. Vracej se poctivě až na úroveň svého záložníka.",
+                    "Zavírání se do slepých uliček u lajny": "Když jsi u lajny pod tlakem, využij narážečku se středním záložníkem nebo krajním bekem a vyběhni do středu."
+                },
+                generalTip: "Tvou hlavní zbraní je výbušnost na prvních 10 metrech a odvaha chodit 1 na 1 v poslední třetině hřiště."
+            },
+            ST: {
+                name: "Útočník / Hrot (ST)",
+                mistakes: [
+                    "Neproměňování vyložených šancí / zbrklost v zakončení",
+                    "Časté chycení v ofsajdu",
+                    "Ztráta míče zády k bráně (neudržení míče)",
+                    "Špatný pohyb ve vápně při centrech (běh na stejné místo)",
+                    "Malá aktivita při presingu rozehrávky soupeře"
+                ],
+                advice: {
+                    "Neproměňování vyložených šancí / zbrklost v zakončení": "V koncovce nezavírej oči a nehledej jen sílu. Umístěná střela placírkou k tyči má mnohem vyšší úspěšnost.",
+                    "Časté chycení v ofsajdu": "Náběh za obranu zakládej do oblouku podél obranné linie, abys viděl míč i posledního obránce zároveň.",
+                    "Ztráta míče zády k bráně (neudržení míče)": "Než ti přijde míč, zjisti si dotekem ruky, kde je stoper. Zpevni střed těla (core) a sklepni míč z prvního doteku.",
+                    "Špatný pohyb ve vápně při centrech (běh na stejné místo)": "Použij tzv. 'dvojitý pohyb' – naznač pohyb na přední tyč, pak odskoč na zadní (nebo naopak), čímž setřeseš obránce.",
+                    "Malá aktivita při presingu rozehrávky soupeře": "Presuj stopery tak, abys jim zároveň stínem zavíral přihrávku na jejich defenzivního záložníka."
+                },
+                generalTip: "Útočník je hodnocen podle efektivity. Trénuj zakončení z prvního doteku z různých úhlů a silovou stabilitu v soubojích."
+            }
+        };
+
+        const LEVEL_MULTIPLIERS = {
+            "amatér": "Na amatérské úrovni uděláš největší rozdíl dobrou fyzickou kondicí, prvním dotekem a klidem na míči.",
+            "kraj": "V krajských soutěžích rozhoduje rychlost přepínání mezi útokem a obranou a důraz v osobních soubojích.",
+            "divize": "Na úrovni Divize / ČFL už není čas na více doteků. Klíčové je skenování prostoru před převzetím míče.",
+            "akademie": "V mládežnické akademii se soustřeď na herní inteligenci, technickou čistotu v maximální rychlosti a taktickou disciplínu.",
+            "profi": "Na profesionální úrovni rozhodují detaily – regenerace, silová výbušnost, mentální odolnost a 100% plnění taktických pokynů."
+        };
+
+        const LEVEL_NAMES = {
+            "amatér": "OKRES / AMATÉR",
+            "kraj": "KRAJSKÁ SOUTĚŽ",
+            "divize": "DIVIZE / ČFL / MSFL",
+            "akademie": "MLÁDEŽNICKÁ AKADEMIE",
+            "profi": "PROFI LIGA"
+        };
+
+        const STORAGE_KEY = 'pitchpulse_data_v1';
+        const LEGACY_KEYS = ['pitchpulse_data_v0', 'pitchpulse_data'];
+        const LEVEL_KEYS = Object.keys(LEVEL_MULTIPLIERS);
+        const FOOT_KEYS = ['Pravá', 'Levá', 'Obě (Obounohý)'];
+        const DEFENSIVE_POSITIONS = new Set(['CB', 'FB', 'CDM']);
+
+        // ==========================================
+        // ANDROID + iOS DETEKCE, PWA MANIFEST & INSTALACE
+        // ==========================================
+        let deferredInstallPrompt = null;
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+
+            // Zobrazit přímé tlačítko Instalovat v hlavičce i v banneru (Android Chrome / Edge)
+            const headerInstallBtn = document.getElementById('android-install-btn');
+            if (headerInstallBtn) headerInstallBtn.classList.remove('hidden');
+
+            const dismissed = safeGet('pitchpulse_mobile_banner_dismissed');
+            if (!dismissed) {
+                const banner = document.getElementById('mobile-install-banner');
+                const bannerText = document.getElementById('mobile-install-text');
+                const bannerAction = document.getElementById('banner-install-action');
+                if (banner && bannerText && bannerAction) {
+                    bannerText.innerHTML = `<span class="font-display font-bold text-cyan-300 uppercase">Nainstalovat aplikaci:</span> Ulož si PitchPulse přímo do mobilu na jednu kliknutí.`;
+                    bannerAction.classList.remove('hidden');
+                    banner.classList.remove('hidden');
+                }
+            }
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            const headerInstallBtn = document.getElementById('android-install-btn');
+            if (headerInstallBtn) headerInstallBtn.classList.add('hidden');
+            dismissMobileBanner();
+            showToast('PITCHPULSE NAINSTALOVÁN DO ZAŘÍZENÍ');
+        });
+
+        async function triggerAndroidInstall() {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            const choiceResult = await deferredInstallPrompt.userChoice;
+            if (choiceResult.outcome === 'accepted') {
+                deferredInstallPrompt = null;
+                const headerInstallBtn = document.getElementById('android-install-btn');
+                if (headerInstallBtn) headerInstallBtn.classList.add('hidden');
+                dismissMobileBanner();
+            }
+        }
+
+        function setupMobilePwa() {
+            // Dynamický Web App Manifest pro Android & iOS
+            const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23030712'/%3E%3Ccircle cx='256' cy='256' r='140' fill='none' stroke='%2300f3ff' stroke-width='12'/%3E%3Cpolygon points='256,170 338,230 306,326 206,326 174,230' fill='%2300ff88'/%3E%3C/svg%3E";
+            const manifest = {
+                name: "PitchPulse // Tactical HUD",
+                short_name: "PitchPulse",
+                description: "Osobní fotbalový deník, kondiční záznamník a taktický analytik.",
+                start_url: window.location.pathname || "./",
+                scope: "./",
+                display: "standalone",
+                background_color: "#030712",
+                theme_color: "#030712",
+                orientation: "portrait-primary",
+                icons: [
+                    { src: iconSvg, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+                    { src: iconSvg, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+                ]
+            };
+            const manifestLink = document.createElement('link');
+            manifestLink.rel = 'manifest';
+            manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
+            document.head.appendChild(manifestLink);
+
+            // Registrace inline Service Workeru pro offline běh na Androidu i iOS (pokud běží přes HTTPS / GitHub Pages)
+            if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
+                const swCode = `
+                    const CACHE_NAME = 'pitchpulse-hud-v36';
+                    self.addEventListener('install', e => {
+                        self.skipWaiting();
+                        e.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll([self.location.href])));
+                    });
+                    self.addEventListener('activate', e => {
+                        e.waitUntil(clients.claim());
+                    });
+                    self.addEventListener('fetch', e => {
+                        if (e.request.method !== 'GET') return;
+                        e.respondWith(
+                            fetch(e.request)
+                                .then(res => {
+                                    const copy = res.clone();
+                                    caches.open(CACHE_NAME).then(cache => cache.put(e.request, copy));
+                                    return res;
+                                })
+                                .catch(() => caches.match(e.request))
+                        );
+                    });
+                `;
+                try {
+                    const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                    const swUrl = URL.createObjectURL(swBlob);
+                    navigator.serviceWorker.register(swUrl).catch(() => {});
+                } catch (e) {}
+            }
+
+            // Zobrazení nápovědy k ruční instalaci, pokud se nespustí automatický prompt
+            const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+            const dismissed = safeGet('pitchpulse_mobile_banner_dismissed');
+            if (isStandalone || dismissed) return;
+
+            const ua = navigator.userAgent;
+            const isIos = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            const isAndroid = /Android/i.test(ua);
+
+            const banner = document.getElementById('mobile-install-banner');
+            const bannerText = document.getElementById('mobile-install-text');
+
+            if (isIos && banner && bannerText) {
+                bannerText.innerHTML = `<span class="font-display font-bold text-cyan-300 uppercase">Nainstalovat na iPhone:</span> Klepni dole v Safari na <strong class="text-white">Sdílet</strong> a vyber <strong class="text-emerald-300">Přidat na plochu</strong>.`;
+                banner.classList.remove('hidden');
+            } else if (isAndroid && banner && bannerText) {
+                bannerText.innerHTML = `<span class="font-display font-bold text-cyan-300 uppercase">Nainstalovat na Android:</span> Klepni vpravo nahoře na <strong class="text-white">⋮ (Menu)</strong> a vyber <strong class="text-emerald-300">Přidat na plochu / Instalovat</strong>.`;
+                banner.classList.remove('hidden');
+            }
+        }
+
+        function dismissMobileBanner() {
+            safeSet('pitchpulse_mobile_banner_dismissed', '1');
+            const banner = document.getElementById('mobile-install-banner');
+            if (banner) banner.classList.add('hidden');
+        }
+
+        // ==========================================
+        // STAV APLIKACE A BEZPEČNÉ ÚLOŽIŠTĚ
+        // ==========================================
+        let appState = {
+            profile: null,
+            trainings: [],
+            gymLogs: [],
+            matches: []
+        };
+
+        const PAGE_SIZE = 20;
+        const paginationLimits = {
+            trainings: PAGE_SIZE,
+            gymLogs: PAGE_SIZE,
+            matches: PAGE_SIZE
+        };
+
+        function loadMoreItems(category) {
+            if (!paginationLimits[category]) return;
+            paginationLimits[category] += PAGE_SIZE;
+            renderAll();
+        }
+
+        function renderPaginationControl(containerId, totalCount, currentLimit, category) {
+            const el = document.getElementById(containerId);
+            if (!el) return;
+            if (totalCount <= currentLimit) {
+                el.classList.add('hidden');
+                el.innerHTML = '';
+                return;
+            }
+            const remaining = totalCount - currentLimit;
+            el.classList.remove('hidden');
+            el.innerHTML = `
+                <button type="button" onclick="loadMoreItems('${category}')" class="w-full py-2.5 px-4 rounded-lg bg-slate-950/90 hover:bg-cyan-950/50 border border-cyan-500/30 text-cyan-300 text-xs font-mono uppercase tracking-wider transition flex items-center justify-center gap-2">
+                    <i data-lucide="chevrons-down" class="w-4 h-4"></i> Zobrazit starší záznamy (zbývá ${remaining})
+                </button>
+            `;
+        }
+
+        let lastGeneratedId = 0;
+
+        function createId() {
+            const existingIds = [
+                ...appState.trainings,
+                ...appState.gymLogs,
+                ...appState.matches
+            ].map(item => Number(item.id) || 0);
+
+            lastGeneratedId = Math.max(
+                Date.now(),
+                lastGeneratedId + 1,
+                ...existingIds.map(id => id + 1)
+            );
+            return lastGeneratedId;
+        }
+
+        const icons = () => { if (window.lucide) lucide.createIcons(); };
+        const hasPos = p => typeof p === 'string' && Object.prototype.hasOwnProperty.call(POSITION_DATA, p);
+
+        function safeGet(key) {
+            try { return localStorage.getItem(key); }
+            catch (e) { console.error('Úložiště nedostupné:', e); return null; }
+        }
+
+        function safeSet(key, value) {
+            try { localStorage.setItem(key, value); return true; }
+            catch (e) { console.error('Zápis selhal:', e); return false; }
+        }
+
+        function migrateLegacy() {
+            if (safeGet(STORAGE_KEY)) return;
+            for (const key of LEGACY_KEYS) {
+                const raw = safeGet(key);
+                if (raw) {
+                    safeSet(STORAGE_KEY, raw);
+                    break;
+                }
+            }
+        }
+
+        const isDateStr = v => {
+            if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)) {
+                return false;
+            }
+            const date = new Date(`${v}T00:00:00Z`);
+            return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === v;
+        };
+
+        const toNum = (v, fallback = 0) => (v === '' || v === null || v === undefined || !Number.isFinite(Number(v))) ? fallback : Number(v);
+        const toStr = (v, max = 500) => (typeof v === 'string' ? v : '').slice(0, max);
+
+        function getLocalDate() {
+            const d = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+        }
+
+        function normalizeProfile(p) {
+            if (!p || typeof p !== 'object' || !hasPos(p.position)) return null;
+            const name = toStr(p.name, 60).trim();
+            if (!name) return null;
+            return {
+                name,
+                position: p.position,
+                level: LEVEL_KEYS.includes(p.level) ? p.level : 'amatér',
+                foot: FOOT_KEYS.includes(p.foot) ? p.foot : 'Pravá'
+            };
+        }
+
+        const normalizeTraining = t => ({
+            id: Math.round(toNum(t.id, Date.now())),
+            date: isDateStr(t.date) ? t.date : getLocalDate(),
+            type: toStr(t.type, 80) || 'Trénink',
+            rating: Math.min(10, Math.max(1, Math.round(toNum(t.rating, 5)))),
+            positionAtTime: hasPos(t.positionAtTime) ? t.positionAtTime : null,
+            levelAtTime: LEVEL_KEYS.includes(t.levelAtTime) ? t.levelAtTime : null,
+            mistakes: Array.isArray(t.mistakes) ? t.mistakes.filter(m => typeof m === 'string') : [],
+            notes: toStr(t.notes, 2000)
+        });
+
+        const normalizeGym = g => ({
+            id: Math.round(toNum(g.id, Date.now())),
+            date: isDateStr(g.date) ? g.date : getLocalDate(),
+            category: toStr(g.category, 80) || 'Síla',
+            exercise: toStr(g.exercise, 100),
+            value: toStr(g.value, 50),
+            sets: toStr(g.sets, 50),
+            notes: toStr(g.notes, 1000)
+        });
+
+        const normalizeMatch = m => {
+            const posAtTime = hasPos(m.positionAtTime) ? m.positionAtTime : null;
+            const maxGoals = posAtTime === 'GK' ? 1 : 20;
+            return {
+                id: Math.round(toNum(m.id, Date.now())),
+                date: isDateStr(m.date) ? m.date : getLocalDate(),
+                opponent: toStr(m.opponent, 100),
+                minutes: Math.min(130, Math.max(0, Math.round(toNum(m.minutes)))),
+                goals: Math.min(maxGoals, Math.max(0, Math.round(toNum(m.goals)))),
+                assists: Math.min(20, Math.max(0, Math.round(toNum(m.assists)))),
+                rating: Math.min(10, Math.max(1, toNum(m.rating, 7.5))),
+                positionAtTime: posAtTime,
+                levelAtTime: LEVEL_KEYS.includes(m.levelAtTime) ? m.levelAtTime : null,
+                notes: toStr(m.notes, 2000)
+            };
+        };
+
+        function normalizeList(list, mapper) {
+            if (!Array.isArray(list)) return [];
+            return list
+                .map(item => { try { return item && typeof item === 'object' ? mapper(item) : null; } catch { return null; } })
+                .filter(Boolean);
+        }
+
+        function sortChronologically(list) {
+            return list.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.id - a.id));
+        }
+
+        function saveCorruptBackup(raw) {
+            try {
+                const prefix = `${STORAGE_KEY}_corrupt_`;
+                const existingKeys = [];
+                for (let i = 0; i < localStorage.length; i++) {
+                    const k = localStorage.key(i);
+                    if (k && k.startsWith(prefix)) existingKeys.push(k);
+                }
+                if (existingKeys.some(k => safeGet(k) === raw)) return;
+
+                existingKeys.sort();
+                while (existingKeys.length >= 3) {
+                    const oldest = existingKeys.shift();
+                    localStorage.removeItem(oldest);
+                }
+                safeSet(`${prefix}${Date.now()}`, raw);
+            } catch (err) {
+                console.error('Záloha poškozených dat selhala:', err);
+            }
+        }
+
+        function loadData() {
+            migrateLegacy();
+            const raw = safeGet(STORAGE_KEY);
+            if (!raw) {
+                appState = { profile: null, trainings: [], gymLogs: [], matches: [] };
+                return;
+            }
+            try {
+                const parsed = JSON.parse(raw);
+                if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+                    throw new Error('Neplatný formát JSON');
+                }
+                appState = {
+                    profile: normalizeProfile(parsed.profile),
+                    trainings: sortChronologically(normalizeList(parsed.trainings, normalizeTraining)),
+                    gymLogs: sortChronologically(normalizeList(parsed.gymLogs, normalizeGym)),
+                    matches: sortChronologically(normalizeList(parsed.matches, normalizeMatch))
+                };
+            } catch (e) {
+                console.error('Poškozená data, ukládám zálohu:', e);
+                saveCorruptBackup(raw);
+                appState = { profile: null, trainings: [], gymLogs: [], matches: [] };
+                showToast('DATA BYLA POŠKOZENA // ZÁLOHA ULOŽENA');
+            }
+        }
+
+        function saveData() {
+            const saved = safeSet(STORAGE_KEY, JSON.stringify(appState));
+            if (!saved) {
+                showToast('CHYBA UKLÁDÁNÍ // ZKONTROLUJ ÚLOŽIŠTĚ');
+                return false;
+            }
+            return true;
+        }
+
+        function commitChange(mutate) {
+            const backup = JSON.stringify(appState);
+            try {
+                mutate();
+                sortChronologically(appState.trainings);
+                sortChronologically(appState.gymLogs);
+                sortChronologically(appState.matches);
+                if (!saveData()) {
+                    appState = JSON.parse(backup);
+                    renderAll();
+                    return false;
+                }
+                renderAll();
+                return true;
+            } catch (error) {
+                console.error('Chyba při změně dat – provádím rollback:', error);
+                appState = JSON.parse(backup);
+                renderAll();
+                showToast('CHYBA ZÁPISU // DATA OBNOVENA');
+                return false;
+            }
+        }
+
+        function exportBackup() {
+            const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `pitchpulse_zaloha_${getLocalDate()}.json`;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+            showToast('ZÁLOHA JSON STAŽENA');
+        }
+
+        document.getElementById('backup-import').addEventListener('change', async function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            try {
+                if (file.size > 5 * 1024 * 1024) {
+                    throw new Error('Soubor je příliš velký (max. 5 MB).');
+                }
+                const rawText = await file.text();
+                const parsed = JSON.parse(rawText);
+
+                if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+                    throw new Error('Neplatný formát JSON zálohy.');
+                }
+
+                const restoredProfile = normalizeProfile(parsed.profile);
+                if (!restoredProfile) {
+                    throw new Error('Záloha neobsahuje platný profil hráče.');
+                }
+
+                const restoredState = {
+                    profile: restoredProfile,
+                    trainings: sortChronologically(normalizeList(parsed.trainings, normalizeTraining)),
+                    gymLogs: sortChronologically(normalizeList(parsed.gymLogs, normalizeGym)),
+                    matches: sortChronologically(normalizeList(parsed.matches, normalizeMatch))
+                };
+
+                showConfirmDialog(
+                    'Obnovit zálohu ze souboru?',
+                    `Nalezen profil "${restoredProfile.name}" (${restoredState.trainings.length} tréninků, ${restoredState.matches.length} zápasů). Současná data v prohlížeči budou nahrazena.`,
+                    () => {
+                        if (commitChange(() => {
+                            appState = restoredState;
+                            paginationLimits.trainings = PAGE_SIZE;
+                            paginationLimits.gymLogs = PAGE_SIZE;
+                            paginationLimits.matches = PAGE_SIZE;
+                        })) {
+                            closeProfileModal();
+                            switchTab('dashboard');
+                            showToast('ZÁLOHA ÚSPĚŠNĚ OBNOVENA');
+                        }
+                    },
+                    true
+                );
+            } catch (err) {
+                console.error('Chyba importu zálohy:', err);
+                showToast('CHYBA IMPORTU // NEPLATNÝ SOUBOR JSON');
+            } finally {
+                e.target.value = '';
+            }
+        });
+
+        function escapeHTML(v) {
+            return String(v ?? '').replace(/[&<>'"]/g, c => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            }[c]));
+        }
+
+        function trainingsPhrase(n) {
+            return n === 1 ? 'posledním tréninku' : `posledních ${n} trénincích`;
+        }
+
+        window.addEventListener('storage', e => {
+            if (e.key === STORAGE_KEY) {
+                loadData();
+                renderAll();
+            }
+        });
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                const confirmModal = document.getElementById('confirm-modal');
+                if (!confirmModal.classList.contains('hidden')) {
+                    document.getElementById('confirm-cancel-btn').click();
+                    return;
+                }
+                const profileModal = document.getElementById('profile-modal');
+                if (!profileModal.classList.contains('hidden') && appState.profile) {
+                    closeProfileModal();
+                }
+            }
+        });
+
+        function showConfirmDialog(title, text, onConfirm, showBackupBtn = false) {
+            const modal = document.getElementById('confirm-modal');
+            document.getElementById('confirm-title').innerText = title;
+            document.getElementById('confirm-text').innerText = text;
+            const extraActions = document.getElementById('confirm-extra-actions');
+            if (showBackupBtn) {
+                extraActions.classList.remove('hidden');
+            } else {
+                extraActions.classList.add('hidden');
+            }
+            modal.classList.remove('hidden');
+            icons();
+
+            const okBtn = document.getElementById('confirm-ok-btn');
+            const cancelBtn = document.getElementById('confirm-cancel-btn');
+
+            const cleanup = () => {
+                modal.classList.add('hidden');
+                extraActions.classList.add('hidden');
+                okBtn.onclick = null;
+                cancelBtn.onclick = null;
+            };
+
+            cancelBtn.onclick = cleanup;
+            okBtn.onclick = () => {
+                cleanup();
+                onConfirm();
+            };
+        }
+
+        // ==========================================
+        // TESTOVACÍ DATA SEZÓNY ÚTOČNÍKA
+        // ==========================================
+        function requestDemoData() {
+            const hasData = appState.profile !== null || appState.trainings.length > 0 || appState.gymLogs.length > 0 || appState.matches.length > 0;
+            if (hasData) {
+                showConfirmDialog(
+                    'Přepsat profil a data?',
+                    'Nahrání testovací sezóny přepíše všechny tvé tréninky, záznamy fitka, zápasy a také aktuální profil (jméno, post, úroveň). Doporučujeme nejprve stáhnout zálohu.',
+                    applyDemoData,
+                    true
+                );
+            } else {
+                applyDemoData();
+            }
+        }
+
+        function applyDemoData() {
+            const demoState = {
+                profile: {
+                    name: "Demo Hráč (ST)",
+                    position: "ST",
+                    level: "profi",
+                    foot: "Pravá"
+                },
+                trainings: [
+                    { id: 1715000115, date: "2025-05-14", type: "Zakončení & Střelba", rating: 9, positionAtTime: "ST", levelAtTime: "profi", mistakes: ["Neproměňování vyložených šancí / zbrklost v zakončení"], notes: "Nácvik zakončení z prvního doteku po centrech z křídel. 14 z 18 střel na bránu." },
+                    { id: 1715000114, date: "2025-05-11", type: "Taktika & Herní cvičení", rating: 8, positionAtTime: "ST", levelAtTime: "profi", mistakes: ["Časté chycení v ofsajdu"], notes: "Hra proti vysoké obranné linii. Náběhy do oblouku." },
+                    { id: 1715000113, date: "2025-05-08", type: "Týmový trénink", rating: 8, positionAtTime: "ST", levelAtTime: "profi", mistakes: ["Ztráta míče zády k bráně (neudržení míče)"], notes: "Souboje se stopery v malém prostoru, sklepávání pod tlakem." },
+                    { id: 1715000112, date: "2025-05-05", type: "Individuální technika", rating: 9, positionAtTime: "ST", levelAtTime: "profi", mistakes: [], notes: "Čisté převzetí míče do směru a přesné zakončení k tyči." },
+                    { id: 1715000111, date: "2025-05-01", type: "Zakončení & Střelba", rating: 7, positionAtTime: "ST", levelAtTime: "profi", mistakes: ["Neproměňování vyložených šancí / zbrklost v zakončení", "Špatný pohyb ve vápně při centrech (běh na stejné místo)"], notes: "Dvojitý pohyb ve vápně (přední tyč -> odskok na zadní)." },
+                    { id: 1715000110, date: "2025-04-28", type: "Rychlost & Obratnost", rating: 8, positionAtTime: "ST", levelAtTime: "profi", mistakes: [], notes: "Starty na prvních 10 metrů a změny směru." },
+                    { id: 1715000109, date: "2025-04-24", type: "Týmový trénink", rating: 7, positionAtTime: "ST", levelAtTime: "profi", mistakes: ["Malá aktivita při presingu rozehrávky soupeře"], notes: "Zavírání přihrávkové linie na soupeřova CDM při presingu." },
+                    { id: 1715000108, date: "2025-04-20", type: "Taktika & Herní cvičení", rating: 8, positionAtTime: "ST", levelAtTime: "profi", mistakes: ["Časté chycení v ofsajdu"], notes: "Spolupráce s křídly při rychlém přechodu do útoku." },
+                    { id: 1715000107, date: "2025-04-16", type: "Zakončení & Střelba", rating: 9, positionAtTime: "ST", levelAtTime: "profi", mistakes: [], notes: "Vysoká efektivita střelby ze střední vzdálenosti." },
+                    { id: 1715000106, date: "2025-04-12", type: "Týmový trénink", rating: 6, positionAtTime: "ST", levelAtTime: "profi", mistakes: ["Ztráta míče zády k bráně (neudržení míče)", "Neproměňování vyložených šancí / zbrklost v zakončení"], notes: "Únava po anglickém týdnu, horší stabilita v osobních soubojích." },
+                    { id: 1715000105, date: "2025-04-08", type: "Individuální technika", rating: 8, positionAtTime: "ST", levelAtTime: "profi", mistakes: [], notes: "Narážečky na jeden dotek na hranici vápna." },
+                    { id: 1715000104, date: "2025-04-04", type: "Týmový trénink", rating: 8, positionAtTime: "ST", levelAtTime: "profi", mistakes: ["Špatný pohyb ve vápně při centrech (běh na stejné místo)"], notes: "Náběhy na zadní tyč při centrech z pravé strany." },
+                    { id: 1715000103, date: "2025-03-30", type: "Rychlost & Obratnost", rating: 9, positionAtTime: "ST", levelAtTime: "profi", mistakes: [], notes: "Výbušné sprinty do volného prostoru." },
+                    { id: 1715000102, date: "2025-03-26", type: "Taktika & Herní cvičení", rating: 7, positionAtTime: "ST", levelAtTime: "profi", mistakes: ["Časté chycení v ofsajdu"], notes: "Hlídání ofsajdové linie při standardkách." },
+                    { id: 1715000101, date: "2025-03-21", type: "Zakončení & Střelba", rating: 8, positionAtTime: "ST", levelAtTime: "profi", mistakes: ["Neproměňování vyložených šancí / zbrklost v zakončení"], notes: "Zakončení z voleje po odražených míčích." }
+                ],
+                gymLogs: [
+                    { id: 1715000210, date: "2025-05-12", category: "Síla (Nohy / Core)", exercise: "Trap Bar Mrtvý tah", value: "155 kg", sets: "4×4", notes: "Maximální výbušnost v koncentrické fázi." },
+                    { id: 1715000209, date: "2025-05-09", category: "Rychlost & Sprinty", exercise: "Sprint 20m (RSA test)", value: "2.89 s", sets: "6×20m", notes: "Minimální pokles rychlosti v posledních sériích." },
+                    { id: 1715000208, date: "2025-05-04", category: "Výbušnost & Plyometrie", exercise: "Výskok z podřepu (CMJ)", value: "48 cm", sets: "3×5", notes: "Příprava na hlavičkové souboje." },
+                    { id: 1715000207, date: "2025-04-29", category: "Síla (Nohy / Core)", exercise: "Bulharský dřep s jednoručkami", value: "65 kg", sets: "3×6 / noha", notes: "Stabilita kotníků a kolen." },
+                    { id: 1715000206, date: "2025-04-23", category: "Síla (Horní polovina)", exercise: "Bench Press (Výbušný)", value: "95 kg", sets: "4×5", notes: "Síla pro odtlačení stopera při krytí míče." },
+                    { id: 1715000205, date: "2025-04-18", category: "Vytrvalost & Běh", exercise: "Yo-Yo Intermittent Recovery", value: "Úroveň 20.4", sets: "1× test", notes: "Výborná regenerace mezi opakovanými náběhy." },
+                    { id: 1715000204, date: "2025-04-11", category: "Síla (Nohy / Core)", exercise: "Nordic Hamstring Curls", value: "Vlastní váha + 10 kg", sets: "3×5", notes: "Prevence zranění hamstringů při sprintu." },
+                    { id: 1715000203, date: "2025-04-03", category: "Výbušnost & Plyometrie", exercise: "Skok na bednu (Box Jump)", value: "95 cm", sets: "4×4", notes: "Rychlý odraz z kotníků." },
+                    { id: 1715000202, date: "2025-03-27", category: "Rychlost & Sprinty", exercise: "Sprint 30m letmo", value: "3.78 s", sets: "5×30m", notes: "Maximální rychlost v náběhu za obranu." },
+                    { id: 1715000201, date: "2025-03-19", category: "Síla (Nohy / Core)", exercise: "Zadní dřep s osou", value: "140 kg", sets: "4×5", notes: "Základní silový blok." }
+                ],
+                matches: [
+                    { id: 1715000312, date: "2025-05-17", opponent: "FK Jablonec (3:1)", minutes: 84, goals: 2, assists: 0, rating: 9.0, positionAtTime: "ST", levelAtTime: "profi", notes: "Dva góly z malého vápna po odskočení od stopera." },
+                    { id: 1715000311, date: "2025-05-10", opponent: "AC Sparta Praha (2:1)", minutes: 78, goals: 1, assists: 1, rating: 8.5, positionAtTime: "ST", levelAtTime: "profi", notes: "Vítězný gól na zadní tyč a asistence po sklepnutí." },
+                    { id: 1715000310, date: "2025-05-03", opponent: "FC Viktoria Plzeň (1:1)", minutes: 90, goals: 0, assists: 1, rating: 7.5, positionAtTime: "ST", levelAtTime: "profi", notes: "Těžké souboje, 1 vyložená šance zakončena nad." },
+                    { id: 1715000309, date: "2025-04-26", opponent: "FC Baník Ostrava (2:0)", minutes: 72, goals: 1, assists: 0, rating: 8.0, positionAtTime: "ST", levelAtTime: "profi", notes: "Proměněný samostatný únik placírkou k tyči." },
+                    { id: 1715000308, date: "2025-04-19", opponent: "FC Slovan Liberec (2:2)", minutes: 90, goals: 1, assists: 1, rating: 8.5, positionAtTime: "ST", levelAtTime: "profi", notes: "Hlavička po rohu a přihrávka pod sebe na druhý gól." },
+                    { id: 1715000307, date: "2025-04-13", opponent: "Bohemians Praha 1905 (1:0)", minutes: 65, goals: 0, assists: 0, rating: 6.5, positionAtTime: "ST", levelAtTime: "profi", notes: "Málo prostoru ve vápně, 2× v ofsajdu." },
+                    { id: 1715000306, date: "2025-04-06", opponent: "SK Sigma Olomouc (3:0)", minutes: 80, goals: 2, assists: 0, rating: 9.0, positionAtTime: "ST", levelAtTime: "profi", notes: "Výborný presing, jeden gól po zisku míče u vápna." },
+                    { id: 1715000305, date: "2025-03-30", opponent: "1. FC Slovácko (1:0)", minutes: 90, goals: 1, assists: 0, rating: 8.0, positionAtTime: "ST", levelAtTime: "profi", notes: "Rozhodující branka v 79. minutě." },
+                    { id: 1715000304, date: "2025-03-23", opponent: "FK Mladá Boleslav (2:2)", minutes: 75, goals: 0, assists: 2, rating: 8.0, positionAtTime: "ST", levelAtTime: "profi", notes: "Dvakrát uvolnění křídelního hráče do brejku." },
+                    { id: 1715000303, date: "2025-03-16", opponent: "FK Teplice (2:0)", minutes: 88, goals: 1, assists: 0, rating: 7.5, positionAtTime: "ST", levelAtTime: "profi", notes: "Zakončení z prvního doteku po přízemním centru." },
+                    { id: 1715000302, date: "2025-03-09", opponent: "FC Hradec Králové (1:1)", minutes: 60, goals: 0, assists: 0, rating: 6.5, positionAtTime: "ST", levelAtTime: "profi", notes: "Střídán v 60. minutě, náročné souboje se třemi stopery." },
+                    { id: 1715000301, date: "2025-03-02", opponent: "MFK Karviná (4:1)", minutes: 82, goals: 1, assists: 1, rating: 8.5, positionAtTime: "ST", levelAtTime: "profi", notes: "Vysoká aktivita v pokutovém území." }
+                ]
+            };
+
+            if (!commitChange(() => { appState = demoState; })) return;
+            closeProfileModal();
+            switchTab('dashboard');
+            showToast("PŮLSEZÓNNÍ TESTOVACÍ DATA NAČTENA");
+        }
+
+        // ==========================================
+        // INICIALIZACE A NAVIGACE
+        // ==========================================
+        window.onload = function() {
+            setupMobilePwa();
+            icons();
+            loadData();
+
+            const today = getLocalDate();
+            ['tr-date', 'gym-date', 'm-date'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = today;
+            });
+
+            if (!appState.profile) {
+                document.getElementById('close-modal-btn').classList.add('hidden');
+                openProfileModal();
+            } else {
+                renderAll();
+            }
+        };
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('tab-active');
+                btn.classList.add('text-slate-400');
+            });
+
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`nav-${tabName}`);
+            activeBtn.classList.add('tab-active');
+            activeBtn.classList.remove('text-slate-400');
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').innerText = msg;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3200);
+        }
+
+        // ==========================================
+        // SPRÁVA PROFILU HRÁČE
+        // ==========================================
+        function openProfileModal() {
+            if (appState.profile) {
+                document.getElementById('prof-name').value = appState.profile.name;
+                document.getElementById('prof-position').value = appState.profile.position;
+                document.getElementById('prof-level').value = appState.profile.level;
+                document.getElementById('prof-foot').value = appState.profile.foot;
+                document.getElementById('close-modal-btn').classList.remove('hidden');
+            }
+            document.getElementById('profile-modal').classList.remove('hidden');
+        }
+
+        function closeProfileModal() {
+            if (!appState.profile) return;
+            document.getElementById('profile-modal').classList.add('hidden');
+        }
+
+        document.getElementById('profile-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const newProf = normalizeProfile({
+                name: document.getElementById('prof-name').value,
+                position: document.getElementById('prof-position').value,
+                level: document.getElementById('prof-level').value,
+                foot: document.getElementById('prof-foot').value
+            });
+            if (!newProf) {
+                showToast("ZADEJ PLATNÉ JMÉNO (NELZE POUZE MEZERY)");
+                return;
+            }
+
+            if (!commitChange(() => { appState.profile = newProf; })) return;
+            closeProfileModal();
+            showToast("PROFIL HRÁČE SYNCHRONIZOVÁN");
+        });
+
+        // ==========================================
+        // ZÁPIS TRÉNINKU A CHYB NA POSTU
+        // ==========================================
+        function saveTrainingEntry(rating, mistakes) {
+            const entry = normalizeTraining({
+                id: createId(),
+                date: document.getElementById('tr-date').value,
+                type: document.getElementById('tr-type').value,
+                rating,
+                positionAtTime: appState.profile.position,
+                levelAtTime: appState.profile.level,
+                mistakes,
+                notes: document.getElementById('tr-notes').value.trim()
+            });
+
+            if (!commitChange(() => appState.trainings.unshift(entry))) return;
+
+            document.getElementById('tr-notes').value = '';
+            document.getElementById('tr-rating').value = '7';
+            document.getElementById('tr-rating-val').innerText = '7 / 10';
+            document.querySelectorAll('input[name="tr-mistake"]').forEach(cb => cb.checked = false);
+            showToast("TRÉNINK ULOŽEN // ANALÝZA PŘEPOČÍTÁNA");
+        }
+
+        document.getElementById('training-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (!appState.profile) return openProfileModal();
+
+            const rating = parseInt(document.getElementById('tr-rating').value, 10);
+            const checkedMistakes = Array.from(document.querySelectorAll('input[name="tr-mistake"]:checked')).map(cb => cb.value);
+
+            if (rating <= 3 && checkedMistakes.length === 0) {
+                showConfirmDialog(
+                    'Nízký index bez uvedené chyby',
+                    `Zadal jsi nízký index výkonu (${rating}/10), ale neoznačil jsi žádnou konkrétní chybu. Chceš záznam uložit i bez uvedení příčiny?`,
+                    () => saveTrainingEntry(rating, checkedMistakes)
+                );
+                return;
+            }
+
+            saveTrainingEntry(rating, checkedMistakes);
+        });
+
+        function deleteTraining(id) {
+            const numId = Number(id);
+            if (!Number.isSafeInteger(numId)) return;
+            showConfirmDialog(
+                'Smazat záznam tréninku?',
+                'Tento záznam bude trvale odstraněn z databáze a přepočítá se statistika.',
+                () => {
+                    if (commitChange(() => {
+                        appState.trainings = appState.trainings.filter(t => t.id !== numId);
+                    })) {
+                        showToast("ZÁZNAM ODSTRANĚN Z DATABÁZE");
+                    }
+                }
+            );
+        }
+
+        // ==========================================
+        // ZÁPIS FITKA A FYZICKÝCH TESTŮ
+        // ==========================================
+        document.getElementById('gym-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (!appState.profile) return openProfileModal();
+
+            const entry = normalizeGym({
+                id: createId(),
+                date: document.getElementById('gym-date').value,
+                category: document.getElementById('gym-category').value,
+                exercise: document.getElementById('gym-exercise').value.trim(),
+                value: document.getElementById('gym-value').value.trim(),
+                sets: document.getElementById('gym-sets').value.trim(),
+                notes: document.getElementById('gym-notes').value.trim()
+            });
+
+            if (!commitChange(() => appState.gymLogs.unshift(entry))) return;
+
+            document.getElementById('gym-exercise').value = '';
+            document.getElementById('gym-value').value = '';
+            document.getElementById('gym-sets').value = '';
+            document.getElementById('gym-notes').value = '';
+            showToast("BIOMETRICKÝ VÝKON ULOŽEN");
+        });
+
+        function deleteGym(id) {
+            const numId = Number(id);
+            if (!Number.isSafeInteger(numId)) return;
+            showConfirmDialog(
+                'Smazat fyzický výkon?',
+                'Tento záznam z fitka/testů bude trvale odstraněn.',
+                () => {
+                    if (commitChange(() => {
+                        appState.gymLogs = appState.gymLogs.filter(g => g.id !== numId);
+                    })) {
+                        showToast("ZÁZNAM ODSTRANĚN");
+                    }
+                }
+            );
+        }
+
+        // ==========================================
+        // ZÁPIS ZÁPASOVÝCH STATISTIK
+        // ==========================================
+        document.getElementById('match-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (!appState.profile) return openProfileModal();
+
+            const pos = appState.profile.position;
+            const num = id => {
+                const v = document.getElementById(id).value;
+                return v === '' ? 0 : Number(v);
+            };
+            const minutes = num('m-minutes');
+            const goals = num('m-goals');
+            const assists = num('m-assists');
+
+            const limits = { minutes: 130, goals: pos === 'GK' ? 1 : 20, assists: 20 };
+            if (
+                !Number.isInteger(minutes) || !Number.isInteger(goals) || !Number.isInteger(assists) ||
+                minutes < 0 || minutes > limits.minutes ||
+                goals < 0 || goals > limits.goals ||
+                assists < 0 || assists > limits.assists
+            ) {
+                showToast("CHYBA // HODNOTY MIMO POVOLENÝ ROZSAH");
+                return;
+            }
+            if (minutes === 0 && (goals > 0 || assists > 0)) {
+                showToast("CHYBA // NELZE MÍT GÓLY/ASISTENCE PŘI 0 MINUTÁCH");
+                return;
+            }
+            if (pos === 'GK' && goals > 1) {
+                showToast("CHYBA // ČISTÉ KONTO JE MAX. 1 ZA ZÁPAS");
+                return;
+            }
+            if (pos === 'GK' && goals === 1 && assists > 0) {
+                showToast("CHYBA // ČISTÉ KONTO NELZE MÍT S OBDRŽENÝMI GÓLY");
+                return;
+            }
+
+            const entry = normalizeMatch({
+                id: createId(),
+                date: document.getElementById('m-date').value,
+                opponent: document.getElementById('m-opponent').value.trim(),
+                minutes,
+                goals,
+                assists,
+                rating: parseFloat(document.getElementById('m-rating').value),
+                positionAtTime: pos,
+                levelAtTime: appState.profile.level,
+                notes: document.getElementById('m-notes').value.trim()
+            });
+
+            if (!commitChange(() => appState.matches.unshift(entry))) return;
+
+            document.getElementById('m-opponent').value = '';
+            document.getElementById('m-goals').value = '0';
+            document.getElementById('m-assists').value = '0';
+            document.getElementById('m-rating').value = '7.5';
+            document.getElementById('m-rating-val').innerText = '7.5 / 10';
+            document.getElementById('m-notes').value = '';
+            showToast("ZÁPASOVÁ TELEMETRIE ULOŽENA");
+        });
+
+        function deleteMatch(id) {
+            const numId = Number(id);
+            if (!Number.isSafeInteger(numId)) return;
+            showConfirmDialog(
+                'Smazat záznam zápasu?',
+                'Zápasová telemetrie bude trvale odstraněna.',
+                () => {
+                    if (commitChange(() => {
+                        appState.matches = appState.matches.filter(m => m.id !== numId);
+                    })) {
+                        showToast("ZÁZNAM ZÁPASU SMAZÁN");
+                    }
+                }
+            );
+        }
+
+        // ==========================================
+        // VYKRESLOVÁNÍ UI A ANALÝZA ANALYTIKA
+        // ==========================================
+        function renderAll() {
+            if (!appState.profile) return;
+
+            const pos = appState.profile.position;
+            const posInfo = POSITION_DATA[pos];
+
+            document.getElementById('header-player-subtitle').innerText = 
+                `ID: ${appState.profile.name.toUpperCase()} // ${posInfo.name.toUpperCase()} // ${LEVEL_NAMES[appState.profile.level]}`;
+
+            const previouslyChecked = new Set(
+                Array.from(document.querySelectorAll('input[name="tr-mistake"]:checked')).map(cb => cb.value)
+            );
+            document.getElementById('tr-pos-badge').innerText = `[${pos}]`;
+            const checkboxContainer = document.getElementById('position-mistakes-checkboxes');
+            checkboxContainer.innerHTML = posInfo.mistakes.map(mistake => `
+                <label class="flex items-center gap-2.5 p-2.5 rounded-lg bg-slate-950/80 border border-cyan-500/20 hover:border-cyan-400/60 cursor-pointer transition">
+                    <input type="checkbox" name="tr-mistake" value="${escapeHTML(mistake)}" ${previouslyChecked.has(mistake) ? 'checked' : ''} class="w-4 h-4 rounded text-emerald-400 bg-slate-900 border-cyan-500/40 focus:ring-emerald-400 shrink-0">
+                    <span class="text-xs text-slate-200">${escapeHTML(mistake)}</span>
+                </label>
+            `).join('');
+
+            const isGK = pos === 'GK';
+            const isDefender = DEFENSIVE_POSITIONS.has(pos);
+
+            document.getElementById('m-goals').max = isGK ? 1 : 20;
+            document.getElementById('m-goals-label').innerText = isGK ? 'Čistá konta' : 'Góly';
+            document.getElementById('m-assists-label').innerText = isGK ? 'Obdržené góly' : 'Asistence';
+
+            const scopedMatches = appState.matches.filter(m => !m.positionAtTime || m.positionAtTime === pos);
+            const totMatches = scopedMatches.length;
+            const totGoals = scopedMatches.reduce((sum, m) => sum + m.goals, 0);
+            const totAssists = scopedMatches.reduce((sum, m) => sum + m.assists, 0);
+            const totMinutes = scopedMatches.reduce((sum, m) => sum + m.minutes, 0);
+            const avgMatchRating = totMatches > 0 
+                ? (scopedMatches.reduce((sum, m) => sum + m.rating, 0) / totMatches).toFixed(1) 
+                : '-';
+
+            if (isGK) {
+                document.getElementById('stat-label-mga').innerText = 'Zápasy / ČK / OG';
+                document.getElementById('stat-summary-mga').innerText = `${totMatches} / ${totGoals} / ${totAssists}`;
+                document.getElementById('tot-goals-label').innerText = 'Čistá konta';
+                document.getElementById('tot-goals').innerText = totGoals;
+                document.getElementById('tot-assists-label').innerText = 'Obdržené G';
+                document.getElementById('tot-assists').innerText = totAssists;
+            } else if (isDefender) {
+                document.getElementById('stat-label-mga').innerText = 'Zápasy / Minuty';
+                document.getElementById('stat-summary-mga').innerText = `${totMatches} / ${totMinutes}'`;
+                document.getElementById('tot-goals-label').innerText = 'Góly';
+                document.getElementById('tot-goals').innerText = totGoals;
+                document.getElementById('tot-assists-label').innerText = 'Asistence';
+                document.getElementById('tot-assists').innerText = totAssists;
+            } else {
+                document.getElementById('stat-label-mga').innerText = 'Zápasy / G / A';
+                document.getElementById('stat-summary-mga').innerText = `${totMatches} / ${totGoals} / ${totAssists}`;
+                document.getElementById('tot-goals-label').innerText = 'Góly';
+                document.getElementById('tot-goals').innerText = totGoals;
+                document.getElementById('tot-assists-label').innerText = 'Asistence';
+                document.getElementById('tot-assists').innerText = totAssists;
+            }
+            document.getElementById('stat-summary-rating').innerText = `AVG RATING (${pos}): ${avgMatchRating}`;
+
+            const totMatchesEl = document.getElementById('tot-matches');
+            totMatchesEl.innerText = `${totMatches}`;
+            totMatchesEl.title = `Na postu ${pos}: ${totMatches} | Celkem v archivu: ${appState.matches.length}`;
+            document.getElementById('tot-minutes').innerText = `${totMinutes}'`;
+
+            const careerTotalMatches = appState.matches.length;
+            const careerTotalMinutes = appState.matches.reduce((sum, m) => sum + m.minutes, 0);
+            const careerAvgRating = careerTotalMatches > 0
+                ? (appState.matches.reduce((sum, m) => sum + m.rating, 0) / careerTotalMatches).toFixed(1)
+                : '-';
+            const fieldMatches = appState.matches.filter(m => m.positionAtTime !== 'GK');
+            const careerFieldGoals = fieldMatches.reduce((sum, m) => sum + m.goals, 0);
+            const careerFieldAssists = fieldMatches.reduce((sum, m) => sum + m.assists, 0);
+            const gkCleanSheets = appState.matches.filter(m => m.positionAtTime === 'GK').reduce((sum, m) => sum + m.goals, 0);
+
+            const careerParts = [
+                `${careerTotalMatches} zápasů`,
+                `${careerTotalMinutes}'`,
+                `Rating: ${careerAvgRating}`
+            ];
+            if (fieldMatches.length > 0) careerParts.push(`${careerFieldGoals}G + ${careerFieldAssists}A`);
+            if (gkCleanSheets > 0) careerParts.push(`${gkCleanSheets} ČK`);
+            document.getElementById('career-matches-summary').innerText = careerParts.join(' // ');
+
+            const currentPositionTrainings = appState.trainings.filter(t => t.positionAtTime === pos);
+            const avgTrRating = currentPositionTrainings.length > 0
+                ? (currentPositionTrainings.reduce((sum, t) => sum + t.rating, 0) / currentPositionTrainings.length).toFixed(1)
+                : '-';
+            document.getElementById('stat-summary-trainings').innerText = `${currentPositionTrainings.length} / ${appState.trainings.length}`;
+            document.getElementById('stat-summary-feeling').innerText = `INDEX VÝKONU (${pos}): ${avgTrRating} / 10`;
+
+            document.getElementById('stat-summary-gym').innerText = `${appState.gymLogs.length}`;
+            document.getElementById('stat-summary-top-lift').innerText = appState.gymLogs.length > 0 
+                ? `POSLEDNÍ: ${appState.gymLogs[0].exercise} (${appState.gymLogs[0].value})` 
+                : 'BEZ DAT';
+
+            document.getElementById('stat-summary-level').innerText = LEVEL_NAMES[appState.profile.level];
+            document.getElementById('stat-summary-position').innerText = `POST: ${posInfo.name.toUpperCase()}`;
+
+            generateCoachAdvice();
+            renderTrainingsList();
+            renderGymList();
+            renderMatchesList();
+            renderRecentActivity();
+
+            icons();
+        }
+
+        function generateCoachAdvice() {
+            if (!appState.profile) return;
+
+            const pos = appState.profile.position;
+            const posInfo = POSITION_DATA[pos];
+            const levelTip = LEVEL_MULTIPLIERS[appState.profile.level];
+
+            const currentMistakeCounts = {};
+            const historicalMistakeCounts = {};
+
+            appState.trainings.forEach(tr => {
+                const mistakes = Array.isArray(tr.mistakes) ? tr.mistakes : [];
+                if (tr.positionAtTime === pos) {
+                    mistakes.forEach(m => {
+                        if (posInfo.advice[m]) {
+                            currentMistakeCounts[m] = (currentMistakeCounts[m] || 0) + 1;
+                        }
+                    });
+                } else {
+                    mistakes.forEach(m => {
+                        historicalMistakeCounts[m] = (historicalMistakeCounts[m] || 0) + 1;
+                    });
+                }
+            });
+
+            const sortedCurrentMistakes = Object.entries(currentMistakeCounts).sort((a, b) => b[1] - a[1]);
+            const sortedHistoricalMistakes = Object.entries(historicalMistakeCounts).sort((a, b) => b[1] - a[1]);
+
+            const radarContainer = document.getElementById('mistakes-chart-container');
+            if (sortedCurrentMistakes.length === 0) {
+                const posCount = appState.trainings.filter(t => t.positionAtTime === pos).length;
+                const msg = posCount === 0
+                    ? `[ŽÁDNÁ DATA PRO POST ${escapeHTML(pos)}]`
+                    : `[ZATÍM ŽÁDNÁ OZNAČENÁ CHYBA]`;
+                const sub = posCount === 0
+                    ? 'Zaznamenej první trénink na tomto postu pro spuštění diagnostiky.'
+                    : 'U nízkých hodnocení doplň konkrétní příčinu pro přesnou analýzu.';
+
+                radarContainer.innerHTML = `
+                    <div class="p-4 rounded-lg bg-slate-950/80 border border-cyan-500/20 text-center">
+                        <p class="text-xs font-mono text-cyan-300/70">${msg}</p>
+                        <p class="text-xs text-slate-400 mt-1">${sub}</p>
+                    </div>
+                `;
+            } else {
+                const maxCount = sortedCurrentMistakes[0][1];
+                radarContainer.innerHTML = sortedCurrentMistakes.slice(0, 4).map(([mistake, count]) => {
+                    const percentage = Math.round((count / maxCount) * 100);
+                    return `
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-slate-200 font-medium truncate pr-2">${escapeHTML(mistake)}</span>
+                                <span class="font-mono text-amber-400 font-bold shrink-0">[${count}×]</span>
+                            </div>
+                            <div class="w-full bg-slate-950 border border-slate-800 rounded-sm h-2 overflow-hidden">
+                                <div class="bg-gradient-to-r from-amber-500 to-rose-500 h-full shadow-[0_0_10px_rgba(245,158,11,0.6)]" style="width: ${percentage}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const footTipMap = {
+                'Pravá': 'Dominantní pravá noha: věnuj 10 minut po každém tréninku prvnímu doteku a přihrávkám levou nohou pod tlakem.',
+                'Levá': 'Dominantní levá noha: využívej přirozenou výhodu úhlů přihrávek a trénuj zakončení i slabší pravou nohou.',
+                'Obě (Obounohý)': 'Obounohost je tvá obrovská taktická výhoda – v soubojích 1v1 měň nečekaně směr na obě strany.'
+            };
+            const footTip = footTipMap[appState.profile.foot] || '';
+
+            const recentTrainings = appState.trainings.filter(tr => tr.positionAtTime === pos).slice(0, 5);
+            const lowRatings = recentTrainings.filter(tr => tr.rating <= 3);
+
+            let lowRatingAdvice = '';
+            if (lowRatings.length > 0) {
+                lowRatingAdvice = `
+                    <div class="p-3.5 rounded-lg bg-rose-950/50 border border-rose-500/40 flex gap-3 items-start">
+                        <div class="mt-0.5 p-1.5 rounded bg-rose-500/20 border border-rose-400/50 text-rose-400 shrink-0">
+                            <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs font-mono font-bold text-rose-400 uppercase mb-0.5">VAROVÁNÍ: POKLES VÝKONNOSTNÍHO INDEXU</div>
+                            <p class="text-xs text-slate-200 leading-relaxed">
+                                V ${trainingsPhrase(recentTrainings.length)} na postu <strong>${escapeHTML(posInfo.name)}</strong> evidujeme <strong>${lowRatings.length}× hodnocení ≤ 3/10</strong>. Zkontroluj únavu, regeneraci a zapiš konkrétní příčiny poklesu formy.
+                            </p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            const coachContainer = document.getElementById('coach-analysis-container');
+            let html = `
+                <div class="p-4 rounded-lg bg-slate-950/80 border-l-2 border-l-emerald-400 border border-emerald-500/20">
+                    <div class="text-[11px] font-mono font-bold text-emerald-400 uppercase tracking-widest mb-1">>> DIREKTIVA PRO ÚROVEŇ, POST & NOHU</div>
+                    <p class="text-sm text-slate-200 leading-relaxed">${escapeHTML(levelTip)} ${escapeHTML(posInfo.generalTip)}</p>
+                    <p class="text-xs text-cyan-300/80 mt-2 font-mono">${escapeHTML(footTip)}</p>
+                </div>
+                ${lowRatingAdvice}
+            `;
+
+            if (sortedCurrentMistakes.length > 0) {
+                html += `<div class="space-y-2.5">
+                    <div class="text-[11px] font-mono font-bold text-cyan-300/80 uppercase tracking-widest">>> PROTOKOL KOREKCE CHYB (${escapeHTML(pos)}):</div>`;
+                
+                sortedCurrentMistakes.slice(0, 3).forEach(([mistake, count]) => {
+                    html += `
+                        <div class="p-3.5 rounded-lg bg-slate-950/90 border border-amber-500/30 flex gap-3 items-start shadow-[inset_0_0_15px_rgba(245,158,11,0.04)]">
+                            <div class="mt-0.5 p-1.5 rounded bg-amber-500/15 border border-amber-400/40 text-amber-400 shrink-0">
+                                <i data-lucide="target" class="w-4 h-4"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold text-white mb-0.5 break-words">${escapeHTML(mistake)} <span class="font-mono text-amber-400 font-normal">[VÝSKYT: ${count}×]</span></div>
+                                <p class="text-xs text-slate-300 leading-relaxed">${escapeHTML(posInfo.advice[mistake] ?? '')}</p>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += `</div>`;
+            } else {
+                const firstMistakeKey = posInfo.mistakes[0];
+                html += `
+                    <div class="p-3.5 rounded-lg bg-slate-950/90 border border-cyan-500/30 flex gap-3 items-start">
+                        <div class="mt-0.5 p-1.5 rounded bg-cyan-500/15 border border-cyan-400/40 text-cyan-400 shrink-0">
+                            <i data-lucide="cpu" class="w-4 h-4"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="text-xs font-bold text-white mb-0.5">KLÍČOVÝ ALGORITMUS POSTU: ${escapeHTML(posInfo.name.toUpperCase())}</div>
+                            <p class="text-xs text-slate-300 leading-relaxed">${escapeHTML(posInfo.advice[firstMistakeKey] ?? '')}</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (sortedHistoricalMistakes.length > 0) {
+                const [topHistMistake, histCount] = sortedHistoricalMistakes[0];
+                html += `
+                    <div class="p-3 rounded-lg bg-slate-950/70 border border-cyan-500/20 flex gap-3 items-start">
+                        <div class="mt-0.5 p-1.5 rounded bg-cyan-500/10 border border-cyan-400/30 text-cyan-400 shrink-0">
+                            <i data-lucide="history" class="w-4 h-4"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="text-[11px] font-mono font-bold text-cyan-300 uppercase mb-0.5">KARIÉRNÍ VÝVOJ // HISTORICKÉ CHYBY Z PŘEDCHOZÍHO POSTU</div>
+                            <p class="text-xs text-slate-400 leading-relaxed break-words">Nejčastější dřívější chyba: <strong class="text-slate-200">${escapeHTML(topHistMistake)}</strong> (${histCount}×). Aktuální radar výše sleduje čistě tvůj současný post.</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (appState.gymLogs.length === 0) {
+                html += `
+                    <div class="text-xs font-mono text-cyan-300/70 flex items-center gap-2 pt-1">
+                        <i data-lucide="info" class="w-4 h-4 text-amber-400 shrink-0"></i>
+                        <span>DOPORUČENÍ: Zadej biometrická data v modulu <strong>BIO-FITKO</strong> pro kompletní profil.</span>
+                    </div>
+                `;
+            }
+
+            coachContainer.innerHTML = html;
+            icons();
+        }
+
+        function renderTrainingsList() {
+            const container = document.getElementById('training-history-list');
+            document.getElementById('tr-count-badge').innerText = `${appState.trainings.length} ZÁZNAMŮ`;
+
+            if (appState.trainings.length === 0) {
+                container.innerHTML = `<div class="hud-panel rounded-xl p-8 text-center text-slate-400 text-xs font-mono uppercase">Databáze tréninků je prázdná. Inicializuj první záznam vlevo.</div>`;
+                renderPaginationControl('tr-pagination', 0, paginationLimits.trainings, 'trainings');
+                return;
+            }
+
+            const visibleTrainings = appState.trainings.slice(0, paginationLimits.trainings);
+            container.innerHTML = visibleTrainings.map(tr => {
+                const isLowNoMistake = tr.rating <= 3 && tr.mistakes.length === 0;
+                const statusBadge = tr.mistakes.length > 0
+                    ? `<div class="flex flex-wrap gap-1.5 my-2">${tr.mistakes.map(m => `<span class="text-[11px] bg-amber-500/10 text-amber-300 border border-amber-400/30 px-2 py-0.5 rounded break-words">${escapeHTML(m)}</span>`).join('')}</div>`
+                    : (isLowNoMistake
+                        ? `<div class="text-xs font-mono text-rose-400 my-1">! NÍZKÝ INDEX (${tr.rating}/10) BEZ ZAPSÁNÍ PŘÍČINY</div>`
+                        : `<div class="text-xs font-mono text-emerald-400/90 my-1">✓ 0 DETEKOVANÝCH CHYB</div>`);
+
+                const levelLabel = tr.levelAtTime && LEVEL_NAMES[tr.levelAtTime] ? ` // ${LEVEL_NAMES[tr.levelAtTime]}` : '';
+                const postLabel = POSITION_DATA[tr.positionAtTime]?.name || 'NEZNÁMÝ POST';
+
+                return `
+                    <div class="hud-panel rounded-xl p-4 hover:border-cyan-400/50 transition">
+                        <div class="flex items-start justify-between gap-2 mb-2">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-sm font-bold text-white tracking-wide">${escapeHTML(tr.type)}</span>
+                                    <span class="text-xs font-mono px-2 py-0.5 rounded ${tr.rating <= 3 ? 'bg-rose-500/20 border-rose-400/50 text-rose-300' : 'bg-emerald-500/15 border-emerald-400/40 text-emerald-300'} border font-semibold">INDEX: ${tr.rating}/10</span>
+                                </div>
+                                <div class="text-xs font-mono text-cyan-300/70 mt-0.5">${formatDate(tr.date)} // POST: ${escapeHTML(postLabel)}${escapeHTML(levelLabel)}</div>
+                            </div>
+                            <button onclick="deleteTraining(${Number(tr.id)})" class="text-slate-500 hover:text-rose-400 p-1.5 transition shrink-0" title="Smazat">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        ${statusBadge}
+                        ${tr.notes ? `<p class="text-xs text-slate-300 bg-slate-950/80 p-2.5 rounded-lg mt-2 border border-cyan-500/15 break-words whitespace-pre-wrap">${escapeHTML(tr.notes)}</p>` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            renderPaginationControl('tr-pagination', appState.trainings.length, paginationLimits.trainings, 'trainings');
+        }
+
+        function renderGymList() {
+            const container = document.getElementById('gym-history-list');
+            document.getElementById('gym-count-badge').innerText = `${appState.gymLogs.length} ZÁZNAMŮ`;
+
+            if (appState.gymLogs.length === 0) {
+                container.innerHTML = `<div class="hud-panel rounded-xl p-8 text-center text-slate-400 text-xs font-mono uppercase">Žádná biometrická data v archivu.</div>`;
+                renderPaginationControl('gym-pagination', 0, paginationLimits.gymLogs, 'gymLogs');
+                return;
+            }
+
+            const visibleGym = appState.gymLogs.slice(0, paginationLimits.gymLogs);
+            container.innerHTML = visibleGym.map(g => `
+                <div class="hud-panel rounded-xl p-4 flex items-center justify-between gap-4 hover:border-amber-400/40 transition">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-sm font-bold text-white tracking-wide break-words">${escapeHTML(g.exercise)}</span>
+                            <span class="text-xs font-mono px-2 py-0.5 rounded bg-amber-500/15 border border-amber-400/40 text-amber-300 font-bold break-all">${escapeHTML(g.value)}</span>
+                            ${g.sets ? `<span class="text-xs font-mono text-slate-400 break-all">[${escapeHTML(g.sets)}]</span>` : ''}
+                        </div>
+                        <div class="text-xs font-mono text-cyan-300/70 mt-1">${formatDate(g.date)} // ${escapeHTML(g.category)}</div>
+                        ${g.notes ? `<p class="text-xs text-slate-300 mt-1.5 break-words">${escapeHTML(g.notes)}</p>` : ''}
+                    </div>
+                    <button onclick="deleteGym(${Number(g.id)})" class="text-slate-500 hover:text-rose-400 p-1.5 transition shrink-0" title="Smazat">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            `).join('');
+
+            renderPaginationControl('gym-pagination', appState.gymLogs.length, paginationLimits.gymLogs, 'gymLogs');
+        }
+
+        function renderMatchesList() {
+            const container = document.getElementById('match-history-list');
+
+            if (appState.matches.length === 0) {
+                container.innerHTML = `<div class="hud-panel rounded-xl p-8 text-center text-slate-400 text-xs font-mono uppercase">Žádná zápasová telemetrie k zobrazení.</div>`;
+                renderPaginationControl('match-pagination', 0, paginationLimits.matches, 'matches');
+                return;
+            }
+
+            const visibleMatches = appState.matches.slice(0, paginationLimits.matches);
+            container.innerHTML = visibleMatches.map(m => {
+                const isGKMatch = m.positionAtTime === 'GK';
+                const isDefMatch = DEFENSIVE_POSITIONS.has(m.positionAtTime);
+                const contextParts = [formatDate(m.date)];
+                if (m.positionAtTime) contextParts.push(m.positionAtTime);
+                if (m.levelAtTime && LEVEL_NAMES[m.levelAtTime]) contextParts.push(LEVEL_NAMES[m.levelAtTime]);
+
+                const goalsColorClass = isDefMatch && m.goals === 0 ? 'text-slate-400' : 'text-emerald-400 font-semibold';
+                const assistsColorClass = isDefMatch && m.assists === 0 ? 'text-slate-400' : 'text-cyan-400 font-semibold';
+
+                return `
+                    <div class="hud-panel rounded-xl p-4 hover:border-cyan-400/50 transition">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-sm font-bold text-white tracking-wide break-words">${escapeHTML(m.opponent)}</span>
+                                    <span class="text-xs font-mono px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 font-semibold">RATING: ${m.rating}/10</span>
+                                    <span class="text-xs font-mono text-slate-400">${m.minutes} MIN</span>
+                                </div>
+                                <div class="flex items-center gap-3 flex-wrap mt-1.5 text-xs font-mono">
+                                    <span class="${goalsColorClass}">${isGKMatch ? 'ČISTÁ KONTA' : 'GÓLY'}: ${m.goals}</span>
+                                    <span class="${assistsColorClass}">${isGKMatch ? 'OBDRŽENÉ G' : 'ASISTENCE'}: ${m.assists}</span>
+                                    <span class="text-slate-500">// ${escapeHTML(contextParts.join(' | '))}</span>
+                                </div>
+                            </div>
+                            <button onclick="deleteMatch(${Number(m.id)})" class="text-slate-500 hover:text-rose-400 p-1.5 transition shrink-0" title="Smazat">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        ${m.notes ? `<p class="text-xs text-slate-300 bg-slate-950/80 p-2.5 rounded-lg mt-2.5 border border-cyan-500/15 break-words whitespace-pre-wrap">${escapeHTML(m.notes)}</p>` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            renderPaginationControl('match-pagination', appState.matches.length, paginationLimits.matches, 'matches');
+        }
+
+        function renderRecentActivity() {
+            const container = document.getElementById('recent-activity-list');
+            const combined = [
+                ...appState.trainings.map(t => ({
+                    type: 'TRÉNINK',
+                    title: escapeHTML(t.type),
+                    detail: `INDEX ${t.rating}/10 // CHYB: ${t.mistakes.length}`,
+                    date: t.date,
+                    ts: t.id,
+                    color: 'text-emerald-400',
+                    icon: 'crosshair'
+                })),
+                ...appState.gymLogs.map(g => ({
+                    type: 'BIO-FITKO',
+                    title: escapeHTML(g.exercise),
+                    detail: `${escapeHTML(g.value)} ${g.sets ? '['+escapeHTML(g.sets)+']' : ''}`,
+                    date: g.date,
+                    ts: g.id,
+                    color: 'text-amber-400',
+                    icon: 'zap'
+                })),
+                ...appState.matches.map(m => ({
+                    type: 'ZÁPAS',
+                    title: escapeHTML(m.opponent),
+                    detail: m.positionAtTime === 'GK'
+                        ? `${m.minutes}' // ČK: ${m.goals} | OG: ${m.assists} // RATING ${m.rating}`
+                        : `${m.minutes}' // ${m.goals}G + ${m.assists}A // RATING ${m.rating}`,
+                    date: m.date,
+                    ts: m.id,
+                    color: 'text-cyan-400',
+                    icon: 'activity'
+                }))
+            ].sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.ts - a.ts)).slice(0, 5);
+
+            if (combined.length === 0) {
+                container.innerHTML = `<p class="text-xs font-mono text-slate-500">[SYSTÉM ČEKÁ NA VSTUPNÍ DATA]</p>`;
+                return;
+            }
+
+            container.innerHTML = combined.map(item => `
+                <div class="flex items-center justify-between gap-3 p-3 rounded-lg bg-slate-950/80 border border-cyan-500/15 hover:border-cyan-500/35 transition">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <i data-lucide="${item.icon}" class="w-4 h-4 ${item.color} shrink-0"></i>
+                        <div class="min-w-0">
+                            <div class="text-xs font-bold text-white truncate"><span class="font-mono ${item.color}">[${item.type}]</span> ${item.title}</div>
+                            <div class="text-[11px] font-mono text-slate-400 truncate">${item.detail}</div>
+                        </div>
+                    </div>
+                    <span class="text-xs font-mono text-cyan-300/60 shrink-0">${formatDate(item.date)}</span>
+                </div>
+            `).join('');
+        }
+
+        function formatDate(dateStr) {
+            if (!isDateStr(dateStr)) return '';
+            const [y, m, d] = dateStr.split('-');
+            return `${d}.${m}.${y}`;
+        }
+    </script>
+</body>
+</html>
