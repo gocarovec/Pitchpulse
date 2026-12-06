@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>PitchPulse // TACTICAL HUD v3.6 Mobile</title>
+    <title>PitchPulse // TACTICAL HUD v3.7 Mobile</title>
 
     <!-- iOS & Android Web App / PWA konfigurace -->
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -164,16 +164,16 @@
     <header class="bg-slate-950/90 backdrop-blur-xl border-b border-cyan-500/30 sticky top-0 z-40 shadow-[0_4px_30px_rgba(0,243,255,0.08)]">
         <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
             <div class="flex items-center gap-3 min-w-0 flex-1">
-                <!-- Hexagon/Sci-fi logo -->
-                <div class="w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-lg bg-cyan-950/80 border border-cyan-400/60 flex items-center justify-center shadow-[0_0_15px_rgba(0,243,255,0.3)] relative">
+                <!-- Hexagon/Sci-fi logo (kliknutím otevře uvítací portál) -->
+                <button type="button" onclick="openWelcomeScreen()" class="w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-lg bg-cyan-950/80 border border-cyan-400/60 flex items-center justify-center shadow-[0_0_15px_rgba(0,243,255,0.3)] relative hover:border-emerald-400 transition" title="Uvítací obrazovka">
                     <div class="absolute -top-1 -left-1 w-2 h-2 border-t-2 border-l-2 border-emerald-400"></div>
                     <div class="absolute -bottom-1 -right-1 w-2 h-2 border-b-2 border-r-2 border-emerald-400"></div>
                     <i data-lucide="cpu" class="w-5 h-5 sm:w-6 sm:h-6 text-cyan-400"></i>
-                </div>
+                </button>
                 <div class="min-w-0 flex-1">
                     <h1 class="font-display font-bold text-base sm:text-xl tracking-wider text-white flex items-center gap-2">
                         <span>PITCH<span class="text-cyan-400 neon-text-cyan">PULSE</span></span>
-                        <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-400/40 tracking-widest shrink-0">HUD 3.6</span>
+                        <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-400/40 tracking-widest shrink-0">HUD 3.7</span>
                     </h1>
                     <div class="flex items-center gap-2 mt-0.5 min-w-0">
                         <span class="w-2 h-2 shrink-0 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_#00ff88]"></span>
@@ -184,15 +184,18 @@
 
             <!-- Tlačítka v hlavičce -->
             <div class="flex items-center gap-2 shrink-0">
-                <button id="android-install-btn" onclick="triggerAndroidInstall()" class="hidden flex items-center gap-1.5 bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-200 px-2.5 sm:px-3 py-2 rounded-lg text-xs font-mono font-bold uppercase tracking-wider transition border border-cyan-400 shadow-[0_0_15px_rgba(0,243,255,0.25)]" title="Nainstalovat aplikaci do Androidu">
+                <button type="button" onclick="openTutorialModal(true)" class="flex items-center justify-center w-9 h-9 bg-slate-900/80 hover:bg-cyan-950/80 text-cyan-300 rounded-lg text-xs font-mono font-bold transition border border-cyan-500/35 hover:border-cyan-400" title="O aplikaci & Tutoriál">
+                    <i data-lucide="help-circle" class="w-4 h-4 text-cyan-400 shrink-0"></i>
+                </button>
+                <button type="button" id="android-install-btn" onclick="triggerAndroidInstall()" class="hidden flex items-center gap-1.5 bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-200 px-2.5 sm:px-3 py-2 rounded-lg text-xs font-mono font-bold uppercase tracking-wider transition border border-cyan-400 shadow-[0_0_15px_rgba(0,243,255,0.25)]" title="Nainstalovat aplikaci do Androidu">
                     <i data-lucide="smartphone-charging" class="w-4 h-4 text-cyan-300 shrink-0"></i>
                     <span>Instalovat</span>
                 </button>
-                <button onclick="requestDemoData()" class="flex items-center gap-1.5 bg-emerald-950/60 hover:bg-emerald-900/60 text-emerald-300 px-2.5 sm:px-3 py-2 rounded-lg text-xs font-mono font-bold uppercase tracking-wider transition border border-emerald-500/40 hover:border-emerald-400 shadow-[0_0_15px_rgba(0,255,136,0.12)]" title="Načíst testovací data sezóny útočníka">
+                <button type="button" onclick="requestDemoData()" class="flex items-center gap-1.5 bg-emerald-950/60 hover:bg-emerald-900/60 text-emerald-300 px-2.5 sm:px-3 py-2 rounded-lg text-xs font-mono font-bold uppercase tracking-wider transition border border-emerald-500/40 hover:border-emerald-400 shadow-[0_0_15px_rgba(0,255,136,0.12)]" title="Načíst testovací data sezóny útočníka">
                     <i data-lucide="flask-conical" class="w-4 h-4 text-emerald-400 shrink-0"></i>
                     <span class="hidden md:inline">Demo Data (ST)</span>
                 </button>
-                <button onclick="openProfileModal()" class="flex items-center gap-2 bg-cyan-950/60 hover:bg-cyan-900/60 text-cyan-300 px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold tracking-wider uppercase transition border border-cyan-500/40 hover:border-cyan-400 shadow-[0_0_15px_rgba(0,243,255,0.12)]">
+                <button type="button" onclick="openProfileModal()" class="flex items-center gap-2 bg-cyan-950/60 hover:bg-cyan-900/60 text-cyan-300 px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold tracking-wider uppercase transition border border-cyan-500/40 hover:border-cyan-400 shadow-[0_0_15px_rgba(0,243,255,0.12)]">
                     <i data-lucide="sliders" class="w-4 h-4 text-emerald-400 shrink-0"></i>
                     <span class="hidden sm:inline">Profil</span>
                 </button>
@@ -201,20 +204,20 @@
 
         <!-- Navigační HUD záložky -->
         <nav class="max-w-6xl mx-auto px-2 sm:px-4 grid grid-cols-4 sm:flex sm:overflow-x-auto no-scrollbar border-t border-cyan-500/15">
-            <button onclick="switchTab('dashboard')" id="nav-dashboard" class="tab-btn tab-active flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1 sm:gap-2 px-1 sm:px-4 py-2.5 sm:py-3 text-[11px] sm:text-sm font-bold tracking-wider uppercase whitespace-nowrap transition hover:text-cyan-300">
+            <button type="button" onclick="switchTab('dashboard')" id="nav-dashboard" class="tab-btn tab-active flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1 sm:gap-2 px-1 sm:px-4 py-2.5 sm:py-3 text-[11px] sm:text-sm font-bold tracking-wider uppercase whitespace-nowrap transition hover:text-cyan-300">
                 <i data-lucide="radar" class="w-4 h-4 shrink-0"></i>
                 <span class="sm:hidden">HUD</span>
                 <span class="hidden sm:inline">HUD & Analytik</span>
             </button>
-            <button onclick="switchTab('training')" id="nav-training" class="tab-btn text-slate-400 flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1 sm:gap-2 px-1 sm:px-4 py-2.5 sm:py-3 text-[11px] sm:text-sm font-bold tracking-wider uppercase whitespace-nowrap transition hover:text-cyan-300">
+            <button type="button" onclick="switchTab('training')" id="nav-training" class="tab-btn text-slate-400 flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1 sm:gap-2 px-1 sm:px-4 py-2.5 sm:py-3 text-[11px] sm:text-sm font-bold tracking-wider uppercase whitespace-nowrap transition hover:text-cyan-300">
                 <i data-lucide="crosshair" class="w-4 h-4 shrink-0"></i>
                 <span class="truncate">Trénink</span>
             </button>
-            <button onclick="switchTab('gym')" id="nav-gym" class="tab-btn text-slate-400 flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1 sm:gap-2 px-1 sm:px-4 py-2.5 sm:py-3 text-[11px] sm:text-sm font-bold tracking-wider uppercase whitespace-nowrap transition hover:text-cyan-300">
+            <button type="button" onclick="switchTab('gym')" id="nav-gym" class="tab-btn text-slate-400 flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1 sm:gap-2 px-1 sm:px-4 py-2.5 sm:py-3 text-[11px] sm:text-sm font-bold tracking-wider uppercase whitespace-nowrap transition hover:text-cyan-300">
                 <i data-lucide="zap" class="w-4 h-4 shrink-0"></i>
                 <span class="truncate">Bio-Fitko</span>
             </button>
-            <button onclick="switchTab('matches')" id="nav-matches" class="tab-btn text-slate-400 flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1 sm:gap-2 px-1 sm:px-4 py-2.5 sm:py-3 text-[11px] sm:text-sm font-bold tracking-wider uppercase whitespace-nowrap transition hover:text-cyan-300">
+            <button type="button" onclick="switchTab('matches')" id="nav-matches" class="tab-btn text-slate-400 flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1 sm:gap-2 px-1 sm:px-4 py-2.5 sm:py-3 text-[11px] sm:text-sm font-bold tracking-wider uppercase whitespace-nowrap transition hover:text-cyan-300">
                 <i data-lucide="activity" class="w-4 h-4 shrink-0"></i>
                 <span class="truncate">Zápasy</span>
             </button>
@@ -224,19 +227,17 @@
     <!-- Hlavní obsah aplikace -->
     <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
 
-        <!-- Banner s návodem pro instalaci na mobil (zobrazí se v prohlížeči na Androidu nebo iOS, pokud ještě není nainstalováno) -->
+        <!-- Banner s návodem pro instalaci na mobil -->
         <div id="mobile-install-banner" class="hidden mb-5 hud-panel rounded-xl p-3.5 border border-cyan-400/50 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
                 <div class="p-2 rounded-lg bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 shrink-0">
                     <i data-lucide="smartphone" class="w-5 h-5"></i>
                 </div>
-                <div id="mobile-install-text" class="text-xs text-slate-200 leading-snug">
-                    <!-- Vyplní JS podle Android / iOS -->
-                </div>
+                <div id="mobile-install-text" class="text-xs text-slate-200 leading-snug"></div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
-                <button id="banner-install-action" onclick="triggerAndroidInstall()" class="hidden px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-xs font-mono font-bold uppercase">Instalovat</button>
-                <button onclick="dismissMobileBanner()" class="text-slate-400 hover:text-white p-1" title="Zavřít">
+                <button type="button" id="banner-install-action" onclick="triggerAndroidInstall()" class="hidden px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-xs font-mono font-bold uppercase">Instalovat</button>
+                <button type="button" onclick="dismissMobileBanner()" class="text-slate-400 hover:text-white p-1" title="Zavřít">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
@@ -303,7 +304,7 @@
                                 <p class="text-[11px] font-mono text-cyan-300/70 truncate">VYHODNOCENÍ POSTU, ÚROVNĚ, NOHY A CHYB</p>
                             </div>
                         </div>
-                        <button onclick="generateCoachAdvice()" class="text-xs font-mono uppercase tracking-wider bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/50 px-3 py-1.5 rounded-lg font-semibold transition flex items-center gap-1.5 shrink-0 shadow-[0_0_10px_rgba(0,255,136,0.15)]">
+                        <button type="button" onclick="generateCoachAdvice()" class="text-xs font-mono uppercase tracking-wider bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/50 px-3 py-1.5 rounded-lg font-semibold transition flex items-center gap-1.5 shrink-0 shadow-[0_0_10px_rgba(0,255,136,0.15)]">
                             <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Přepočítat
                         </button>
                     </div>
@@ -330,7 +331,7 @@
                     </div>
 
                     <div class="mt-6 pt-4 border-t border-cyan-500/20">
-                        <button onclick="switchTab('training')" class="w-full py-2.5 px-4 bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/50 text-cyan-300 text-xs font-display font-bold uppercase tracking-wider rounded-lg transition flex items-center justify-center gap-2 shadow-[0_0_15px_rgba(0,243,255,0.1)]">
+                        <button type="button" onclick="switchTab('training')" class="w-full py-2.5 px-4 bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/50 text-cyan-300 text-xs font-display font-bold uppercase tracking-wider rounded-lg transition flex items-center justify-center gap-2 shadow-[0_0_15px_rgba(0,243,255,0.1)]">
                             <i data-lucide="plus-square" class="w-4 h-4"></i> Nový Záznam Tréninku
                         </button>
                     </div>
@@ -609,7 +610,7 @@
                 <h2 id="profile-modal-title" class="font-display text-base font-bold text-white uppercase tracking-wider flex items-center gap-2">
                     <i data-lucide="user-check" class="w-5 h-5 text-cyan-400"></i> Konfigurace Hráče
                 </h2>
-                <button id="close-modal-btn" onclick="closeProfileModal()" class="text-slate-400 hover:text-cyan-400 transition">
+                <button type="button" id="close-modal-btn" onclick="closeProfileModal()" class="text-slate-400 hover:text-cyan-400 transition">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
@@ -690,6 +691,150 @@
             <div class="flex justify-end gap-2.5">
                 <button id="confirm-cancel-btn" type="button" class="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-mono uppercase">Zrušit</button>
                 <button id="confirm-ok-btn" type="button" class="px-4 py-2 rounded-lg bg-amber-500/25 hover:bg-amber-500/35 border border-amber-400 text-amber-200 text-xs font-display font-bold uppercase tracking-wider">Potvrdit</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- UVÍTACÍ OBRAZOVKA (HUD PORTÁL)             -->
+    <!-- ========================================== -->
+    <div id="welcome-screen" class="fixed inset-0 bg-[#030712]/95 backdrop-blur-xl z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="max-w-lg w-full text-center space-y-6 py-6 relative">
+            <!-- Dekorativní HUD kruh za logem -->
+            <div class="relative mx-auto w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center">
+                <div class="absolute inset-0 rounded-full border-2 border-dashed border-cyan-400/40 animate-[spin_18s_linear_infinite]"></div>
+                <div class="absolute inset-2 rounded-full border border-emerald-400/50"></div>
+                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-cyan-950/90 border border-cyan-400/70 flex items-center justify-center shadow-[0_0_35px_rgba(0,243,255,0.35)]">
+                    <i data-lucide="cpu" class="w-9 h-9 sm:w-10 sm:h-10 text-cyan-400"></i>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-400/40 text-emerald-300 text-[11px] font-mono uppercase tracking-widest">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    TACTICAL TELEMETRY SYSTEM // v3.7
+                </div>
+                <h1 class="font-display font-black text-3xl sm:text-5xl tracking-wider text-white">
+                    PITCH<span class="text-cyan-400 neon-text-cyan">PULSE</span>
+                </h1>
+                <p class="text-sm sm:text-base text-slate-300 max-w-md mx-auto leading-relaxed">
+                    Osobní taktický deník, kondiční záznamník a chytrý analytik tvého fotbalového postu.
+                </p>
+            </div>
+
+            <!-- Hlavní a sekundární tlačítko -->
+            <div class="max-w-xs mx-auto space-y-3 pt-2">
+                <button type="button" onclick="enterAppFromWelcome()" class="w-full py-4 px-6 rounded-xl bg-gradient-to-r from-cyan-500/25 via-emerald-500/25 to-cyan-500/25 hover:from-cyan-500/40 hover:to-emerald-500/40 border-2 border-emerald-400 text-white font-display text-sm sm:text-base font-bold uppercase tracking-widest transition shadow-[0_0_30px_rgba(0,255,136,0.3)] flex items-center justify-center gap-2.5 group">
+                    <i data-lucide="play" class="w-5 h-5 text-emerald-400 fill-emerald-400/30 group-hover:translate-x-0.5 transition-transform"></i>
+                    <span>Vstoupit na hřiště</span>
+                </button>
+
+                <button type="button" onclick="openTutorialModal(false)" class="w-full py-3 px-5 rounded-xl bg-slate-900/90 hover:bg-cyan-950/60 border border-cyan-500/40 hover:border-cyan-400 text-cyan-300 font-display text-xs font-bold uppercase tracking-wider transition flex items-center justify-center gap-2">
+                    <i data-lucide="book-open" class="w-4 h-4 text-cyan-400"></i>
+                    <span>O aplikaci & Tutoriál</span>
+                </button>
+            </div>
+
+            <div class="pt-4 flex items-center justify-center gap-4 text-[11px] font-mono text-slate-500">
+                <span>7 FOTBALOVÝCH POSTŮ</span>
+                <span>•</span>
+                <span>OFFLINE READY</span>
+                <span>•</span>
+                <span>100% SOUKROMÍ</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODÁLNÍ OKNO: O APLIKACI & TUTORIÁL        -->
+    <!-- ========================================== -->
+    <div id="tutorial-modal" role="dialog" aria-modal="true" aria-labelledby="tutorial-title" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+        <div class="hud-panel hud-cut max-w-lg w-full p-5 sm:p-6 max-h-[90vh] overflow-y-auto border border-cyan-400/50 shadow-[0_0_50px_rgba(0,243,255,0.22)]">
+            <div class="flex items-center justify-between mb-4 border-b border-cyan-500/20 pb-3">
+                <h2 id="tutorial-title" class="font-display text-sm sm:text-base font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                    <i data-lucide="compass" class="w-5 h-5 text-cyan-400"></i> O aplikaci & Průvodce
+                </h2>
+                <button type="button" onclick="closeTutorialModal()" class="text-slate-400 hover:text-cyan-400 transition p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Přepínač: O aplikaci vs. Interaktivní tutoriál -->
+            <div class="grid grid-cols-2 gap-2 p-1 rounded-lg bg-slate-950/90 border border-cyan-500/20 mb-4">
+                <button type="button" id="tut-tab-about" onclick="switchTutorialView('about')" class="py-2 px-3 rounded-md text-xs font-display font-bold uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 transition">
+                    O aplikaci
+                </button>
+                <button type="button" id="tut-tab-steps" onclick="switchTutorialView('steps')" class="py-2 px-3 rounded-md text-xs font-display font-bold uppercase tracking-wider text-slate-400 hover:text-cyan-200 transition">
+                    Tutoriál (4 kroky)
+                </button>
+            </div>
+
+            <!-- Záložka 1: O aplikaci -->
+            <div id="tutorial-view-about" class="space-y-4">
+                <div class="p-4 rounded-lg bg-slate-950/80 border-l-2 border-l-cyan-400 border border-cyan-500/20">
+                    <div class="text-xs font-mono font-bold text-cyan-400 uppercase mb-1">CO JE PITCHPULSE?</div>
+                    <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                        <strong>PitchPulse</strong> je osobní fotbalový deník a taktický analytik navržený pro hráče všech úrovní – od okresního přeboru až po profesionální ligu. Pomáhá ti systematicky odstraňovat chyby typické přímo pro tvůj post na hřišti.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                    <div class="p-3 rounded-lg bg-slate-950/70 border border-emerald-500/25">
+                        <div class="font-bold text-emerald-400 mb-1 flex items-center gap-1.5">
+                            <i data-lucide="target" class="w-3.5 h-3.5"></i> Analýza na míru postu
+                        </div>
+                        <p class="text-slate-300 leading-relaxed">Databáze 35 specifických chyb a taktických řešení pro všech 7 postů (od GK po ST).</p>
+                    </div>
+                    <div class="p-3 rounded-lg bg-slate-950/70 border border-amber-500/25">
+                        <div class="font-bold text-amber-400 mb-1 flex items-center gap-1.5">
+                            <i data-lucide="trending-up" class="w-3.5 h-3.5"></i> Kariérní vývoj
+                        </div>
+                        <p class="text-slate-300 leading-relaxed">Kdykoliv změníš post nebo soutěž, historie zůstane zachována se svým původním kontextem.</p>
+                    </div>
+                    <div class="p-3 rounded-lg bg-slate-950/70 border border-cyan-500/25">
+                        <div class="font-bold text-cyan-400 mb-1 flex items-center gap-1.5">
+                            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Soukromí & Offline
+                        </div>
+                        <p class="text-slate-300 leading-relaxed">Všechna data jsou uložena přímo v tvém telefonu/prohlížeči s možností zálohy do JSON.</p>
+                    </div>
+                    <div class="p-3 rounded-lg bg-slate-950/70 border border-purple-500/25">
+                        <div class="font-bold text-purple-400 mb-1 flex items-center gap-1.5">
+                            <i data-lucide="flask-conical" class="w-3.5 h-3.5"></i> Demo sezóna
+                        </div>
+                        <p class="text-slate-300 leading-relaxed">Jedním kliknutím si můžeš nahrát kompletní půlsezónu útočníka a vyzkoušet všechny grafy.</p>
+                    </div>
+                </div>
+
+                <div class="pt-2 flex flex-col sm:flex-row gap-2.5">
+                    <button type="button" onclick="switchTutorialView('steps')" class="flex-1 py-2.5 px-4 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400 text-cyan-200 font-display text-xs font-bold uppercase tracking-wider transition flex items-center justify-center gap-2">
+                        <span>Spustit tutoriál</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                    <button type="button" onclick="startFromTutorial()" class="flex-1 py-2.5 px-4 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400 text-emerald-200 font-display text-xs font-bold uppercase tracking-wider transition">
+                        Vstoupit na hřiště
+                    </button>
+                </div>
+            </div>
+
+            <!-- Záložka 2: Krokový tutoriál -->
+            <div id="tutorial-view-steps" class="hidden space-y-4">
+                <div class="flex items-center justify-between text-xs font-mono text-cyan-300/80">
+                    <span id="tut-step-indicator">KROK 1 / 4</span>
+                    <div class="flex gap-1.5" id="tut-step-dots"></div>
+                </div>
+
+                <div id="tut-step-card" class="p-4 sm:p-5 rounded-xl bg-slate-950/90 border border-cyan-500/30 space-y-3 min-h-[190px] flex flex-col justify-between">
+                    <!-- Vyplní JS podle aktivního kroku -->
+                </div>
+
+                <div class="flex items-center justify-between gap-2 pt-1">
+                    <button type="button" id="tut-prev-btn" onclick="changeTutorialStep(-1)" class="px-4 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-mono uppercase disabled:opacity-40">
+                        ← Předchozí
+                    </button>
+                    <button type="button" id="tut-next-btn" onclick="changeTutorialStep(1)" class="px-5 py-2.5 rounded-lg bg-emerald-500/25 hover:bg-emerald-500/35 border border-emerald-400 text-emerald-200 font-display text-xs font-bold uppercase tracking-wider">
+                        Další krok →
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -865,7 +1010,6 @@
             e.preventDefault();
             deferredInstallPrompt = e;
 
-            // Zobrazit přímé tlačítko Instalovat v hlavičce i v banneru (Android Chrome / Edge)
             const headerInstallBtn = document.getElementById('android-install-btn');
             if (headerInstallBtn) headerInstallBtn.classList.remove('hidden');
 
@@ -875,7 +1019,7 @@
                 const bannerText = document.getElementById('mobile-install-text');
                 const bannerAction = document.getElementById('banner-install-action');
                 if (banner && bannerText && bannerAction) {
-                    bannerText.innerHTML = `<span class="font-display font-bold text-cyan-300 uppercase">Nainstalovat aplikaci:</span> Ulož si PitchPulse přímo do mobilu na jednu kliknutí.`;
+                    bannerText.innerHTML = `<span class="font-display font-bold text-cyan-300 uppercase">Nainstalovat aplikaci:</span> Ulož si PitchPulse přímo do mobilu na jedno kliknutí.`;
                     bannerAction.classList.remove('hidden');
                     banner.classList.remove('hidden');
                 }
@@ -903,7 +1047,6 @@
         }
 
         function setupMobilePwa() {
-            // Dynamický Web App Manifest pro Android & iOS
             const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23030712'/%3E%3Ccircle cx='256' cy='256' r='140' fill='none' stroke='%2300f3ff' stroke-width='12'/%3E%3Cpolygon points='256,170 338,230 306,326 206,326 174,230' fill='%2300ff88'/%3E%3C/svg%3E";
             const manifest = {
                 name: "PitchPulse // Tactical HUD",
@@ -925,10 +1068,9 @@
             manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
             document.head.appendChild(manifestLink);
 
-            // Registrace inline Service Workeru pro offline běh na Androidu i iOS (pokud běží přes HTTPS / GitHub Pages)
             if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
                 const swCode = `
-                    const CACHE_NAME = 'pitchpulse-hud-v36';
+                    const CACHE_NAME = 'pitchpulse-hud-v37';
                     self.addEventListener('install', e => {
                         self.skipWaiting();
                         e.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll([self.location.href])));
@@ -956,7 +1098,6 @@
                 } catch (e) {}
             }
 
-            // Zobrazení nápovědy k ruční instalaci, pokud se nespustí automatický prompt
             const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
             const dismissed = safeGet('pitchpulse_mobile_banner_dismissed');
             if (isStandalone || dismissed) return;
@@ -1306,6 +1447,11 @@
 
         document.addEventListener('keydown', e => {
             if (e.key === 'Escape') {
+                const tutorialModal = document.getElementById('tutorial-modal');
+                if (tutorialModal && !tutorialModal.classList.contains('hidden')) {
+                    closeTutorialModal();
+                    return;
+                }
                 const confirmModal = document.getElementById('confirm-modal');
                 if (!confirmModal.classList.contains('hidden')) {
                     document.getElementById('confirm-cancel-btn').click();
@@ -1318,15 +1464,15 @@
             }
         });
 
-        function showConfirmDialog(title, text, onConfirm, showBackupBtn = false) {
+        // Vlastní potvrzovací okno
+        function showConfirmDialog(title, text, onConfirm, showBackupOption = false) {
             const modal = document.getElementById('confirm-modal');
             document.getElementById('confirm-title').innerText = title;
             document.getElementById('confirm-text').innerText = text;
-            const extraActions = document.getElementById('confirm-extra-actions');
-            if (showBackupBtn) {
-                extraActions.classList.remove('hidden');
-            } else {
-                extraActions.classList.add('hidden');
+            const extraBox = document.getElementById('confirm-extra-actions');
+            if (extraBox) {
+                if (showBackupOption) extraBox.classList.remove('hidden');
+                else extraBox.classList.add('hidden');
             }
             modal.classList.remove('hidden');
             icons();
@@ -1336,7 +1482,7 @@
 
             const cleanup = () => {
                 modal.classList.add('hidden');
-                extraActions.classList.add('hidden');
+                if (extraBox) extraBox.classList.add('hidden');
                 okBtn.onclick = null;
                 cancelBtn.onclick = null;
             };
@@ -1349,6 +1495,148 @@
         }
 
         // ==========================================
+        // UVÍTACÍ OBRAZOVKA A INTERAKTIVNÍ TUTORIÁL
+        // ==========================================
+        const TUTORIAL_STEPS = [
+            {
+                icon: 'user-check',
+                color: 'text-cyan-400',
+                badge: 'KROK 01 // KONFIGURACE HRÁČE',
+                title: 'Nastav si post, soutěž a dominantní nohu',
+                desc: 'Na začátku vyplníš své jméno, hlavní post (např. Stoper, Střední záložník nebo Útočník), soutěžní úroveň a silnější nohu. Kdykoliv během kariéry post nebo soutěž změníš v tlačítku Profil.',
+                tip: 'Tip: Můžeš také kliknout na „Demo Data (ST)“ v horní liště a okamžitě si prohlédnout celou půlsezónu testovacího hráče.'
+            },
+            {
+                icon: 'crosshair',
+                color: 'text-emerald-400',
+                badge: 'KROK 02 // TRÉNINK & DETEKCE CHYB',
+                title: 'Zapiš trénink a označ, co se nepovedlo',
+                desc: 'V záložce Trénink oznámkuješ svůj pocit ze hry (1–10) a zaškrtneš konkrétní chyby typické pro tvůj post (např. ofsajdy, ztráty pod tlakem nebo pozdní návrat).',
+                tip: 'Tip: Pokud zadáš nízké hodnocení (≤ 3/10) bez označené chyby, systém tě na to upozorní.'
+            },
+            {
+                icon: 'zap',
+                color: 'text-amber-400',
+                badge: 'KROK 03 // BIO-FITKO & ZÁPASY',
+                title: 'Sleduj silové výkony a zápasové statistiky',
+                desc: 'V modulu Bio-Fitko si eviduješ dřepy, sprinty na 20/30 m nebo vytrvalostní testy. V záložce Zápasy zapisuješ minuty, góly/asistence (u brankářů čistá konta a obdržené góly) a rating.',
+                tip: 'Tip: Statistiky automaticky rozlišují tvůj aktuální post i celoživotní kariérní bilanci.'
+            },
+            {
+                icon: 'brain-circuit',
+                color: 'text-purple-400',
+                badge: 'KROK 04 // TAKTICKÝ ANALYTIK & ZÁLOHA',
+                title: 'Získej doporučení na míru a zálohuj data',
+                desc: 'Na hlavní obrazovce HUD & Analytik vidíš žebříček svých nejčastějších chyb a konkrétní návody, jak je na tréninku odstranit. V Profilu si kdykoliv stáhneš zálohu dat do JSON souboru.',
+                tip: 'Tip: K tomuto průvodci se můžeš kdykoliv vrátit přes ikonku otazníku (?) v horní liště.'
+            }
+        ];
+
+        let currentTutStep = 0;
+
+        function openWelcomeScreen() {
+            const welcome = document.getElementById('welcome-screen');
+            if (welcome) {
+                welcome.classList.remove('hidden');
+                icons();
+            }
+        }
+
+        function enterAppFromWelcome() {
+            const welcome = document.getElementById('welcome-screen');
+            if (welcome) welcome.classList.add('hidden');
+            safeSet('pitchpulse_welcome_seen', '1');
+
+            if (!appState.profile) {
+                document.getElementById('close-modal-btn').classList.add('hidden');
+                openProfileModal();
+            } else {
+                renderAll();
+            }
+        }
+
+        function openTutorialModal(fromApp = false) {
+            currentTutStep = 0;
+            switchTutorialView('about');
+            renderTutorialStep();
+            document.getElementById('tutorial-modal').classList.remove('hidden');
+            icons();
+        }
+
+        function closeTutorialModal() {
+            document.getElementById('tutorial-modal').classList.add('hidden');
+        }
+
+        function startFromTutorial() {
+            closeTutorialModal();
+            enterAppFromWelcome();
+        }
+
+        function switchTutorialView(view) {
+            const aboutView = document.getElementById('tutorial-view-about');
+            const stepsView = document.getElementById('tutorial-view-steps');
+            const tabAbout = document.getElementById('tut-tab-about');
+            const tabSteps = document.getElementById('tut-tab-steps');
+
+            if (view === 'about') {
+                aboutView.classList.remove('hidden');
+                stepsView.classList.add('hidden');
+                tabAbout.className = 'py-2 px-3 rounded-md text-xs font-display font-bold uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 transition';
+                tabSteps.className = 'py-2 px-3 rounded-md text-xs font-display font-bold uppercase tracking-wider text-slate-400 hover:text-cyan-200 transition';
+            } else {
+                aboutView.classList.add('hidden');
+                stepsView.classList.remove('hidden');
+                tabSteps.className = 'py-2 px-3 rounded-md text-xs font-display font-bold uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 transition';
+                tabAbout.className = 'py-2 px-3 rounded-md text-xs font-display font-bold uppercase tracking-wider text-slate-400 hover:text-cyan-200 transition';
+                renderTutorialStep();
+            }
+            icons();
+        }
+
+        function changeTutorialStep(delta) {
+            const nextIndex = currentTutStep + delta;
+            if (nextIndex >= TUTORIAL_STEPS.length) {
+                startFromTutorial();
+                return;
+            }
+            if (nextIndex < 0) return;
+            currentTutStep = nextIndex;
+            renderTutorialStep();
+        }
+
+        function renderTutorialStep() {
+            const step = TUTORIAL_STEPS[currentTutStep];
+            document.getElementById('tut-step-indicator').innerText = `KROK ${currentTutStep + 1} / ${TUTORIAL_STEPS.length}`;
+
+            const dotsContainer = document.getElementById('tut-step-dots');
+            dotsContainer.innerHTML = TUTORIAL_STEPS.map((_, idx) => `
+                <span class="w-5 h-1.5 rounded-full transition ${idx === currentTutStep ? 'bg-cyan-400 shadow-[0_0_8px_#00f3ff]' : 'bg-slate-800'}"></span>
+            `).join('');
+
+            document.getElementById('tut-step-card').innerHTML = `
+                <div class="space-y-2.5">
+                    <div class="flex items-center gap-2.5">
+                        <div class="p-2 rounded-lg bg-slate-900 border border-cyan-500/30 ${step.color}">
+                            <i data-lucide="${step.icon}" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-[11px] font-mono font-bold text-cyan-300/80 uppercase tracking-wider">${step.badge}</span>
+                    </div>
+                    <h3 class="font-display text-base font-bold text-white leading-snug">${step.title}</h3>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${step.desc}</p>
+                </div>
+                <div class="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-400/30 text-[11px] font-mono text-emerald-300 mt-3">
+                    ${step.tip}
+                </div>
+            `;
+
+            const prevBtn = document.getElementById('tut-prev-btn');
+            const nextBtn = document.getElementById('tut-next-btn');
+            prevBtn.disabled = currentTutStep === 0;
+            nextBtn.innerText = currentTutStep === TUTORIAL_STEPS.length - 1 ? 'Vstoupit na hřiště ✓' : 'Další krok →';
+            icons();
+        }
+
+        // ==========================================
         // TESTOVACÍ DATA SEZÓNY ÚTOČNÍKA
         // ==========================================
         function requestDemoData() {
@@ -1356,7 +1644,7 @@
             if (hasData) {
                 showConfirmDialog(
                     'Přepsat profil a data?',
-                    'Nahrání testovací sezóny přepíše všechny tvé tréninky, záznamy fitka, zápasy a také aktuální profil (jméno, post, úroveň). Doporučujeme nejprve stáhnout zálohu.',
+                    'Nahrání testovací sezóny přepíše všechny tvé tréninky, záznamy fitka, zápasy a také aktuální profil (jméno, post, úroveň). Opravdu pokračovat?',
                     applyDemoData,
                     true
                 );
@@ -1377,7 +1665,7 @@
                     { id: 1715000115, date: "2025-05-14", type: "Zakončení & Střelba", rating: 9, positionAtTime: "ST", levelAtTime: "profi", mistakes: ["Neproměňování vyložených šancí / zbrklost v zakončení"], notes: "Nácvik zakončení z prvního doteku po centrech z křídel. 14 z 18 střel na bránu." },
                     { id: 1715000114, date: "2025-05-11", type: "Taktika & Herní cvičení", rating: 8, positionAtTime: "ST", levelAtTime: "profi", mistakes: ["Časté chycení v ofsajdu"], notes: "Hra proti vysoké obranné linii. Náběhy do oblouku." },
                     { id: 1715000113, date: "2025-05-08", type: "Týmový trénink", rating: 8, positionAtTime: "ST", levelAtTime: "profi", mistakes: ["Ztráta míče zády k bráně (neudržení míče)"], notes: "Souboje se stopery v malém prostoru, sklepávání pod tlakem." },
-                    { id: 1715000112, date: "2025-05-05", type: "Individuální technika", rating: 9, positionAtTime: "ST", levelAtTime: "profi", mistakes: [], notes: "Čisté převzetí míče do směru a přesné zakončení k tyči." },
+                    { id: 1715000112, date: "2025-05-05", type: "Individuální technika", rating: 9, positionAtTime: "ST", levelAtTime: "profi", mistakes: [], notes: "Čisté provedení prvního doteku do směru a vysoká přesnost přihrávek pod tlakem." },
                     { id: 1715000111, date: "2025-05-01", type: "Zakončení & Střelba", rating: 7, positionAtTime: "ST", levelAtTime: "profi", mistakes: ["Neproměňování vyložených šancí / zbrklost v zakončení", "Špatný pohyb ve vápně při centrech (běh na stejné místo)"], notes: "Dvojitý pohyb ve vápně (přední tyč -> odskok na zadní)." },
                     { id: 1715000110, date: "2025-04-28", type: "Rychlost & Obratnost", rating: 8, positionAtTime: "ST", levelAtTime: "profi", mistakes: [], notes: "Starty na prvních 10 metrů a změny směru." },
                     { id: 1715000109, date: "2025-04-24", type: "Týmový trénink", rating: 7, positionAtTime: "ST", levelAtTime: "profi", mistakes: ["Malá aktivita při presingu rozehrávky soupeře"], notes: "Zavírání přihrávkové linie na soupeřova CDM při presingu." },
@@ -1418,7 +1706,15 @@
                 ]
             };
 
-            if (!commitChange(() => { appState = demoState; })) return;
+            if (!commitChange(() => {
+                appState = demoState;
+                paginationLimits.trainings = PAGE_SIZE;
+                paginationLimits.gymLogs = PAGE_SIZE;
+                paginationLimits.matches = PAGE_SIZE;
+            })) return;
+            const welcome = document.getElementById('welcome-screen');
+            if (welcome) welcome.classList.add('hidden');
+            safeSet('pitchpulse_welcome_seen', '1');
             closeProfileModal();
             switchTab('dashboard');
             showToast("PŮLSEZÓNNÍ TESTOVACÍ DATA NAČTENA");
@@ -1438,11 +1734,17 @@
                 if (el) el.value = today;
             });
 
-            if (!appState.profile) {
-                document.getElementById('close-modal-btn').classList.add('hidden');
-                openProfileModal();
+            const welcomeSeen = safeGet('pitchpulse_welcome_seen');
+            if (!appState.profile && !welcomeSeen) {
+                document.getElementById('welcome-screen').classList.remove('hidden');
             } else {
-                renderAll();
+                document.getElementById('welcome-screen').classList.add('hidden');
+                if (!appState.profile) {
+                    document.getElementById('close-modal-btn').classList.add('hidden');
+                    openProfileModal();
+                } else {
+                    renderAll();
+                }
             }
         };
 
@@ -1482,6 +1784,7 @@
                 document.getElementById('close-modal-btn').classList.remove('hidden');
             }
             document.getElementById('profile-modal').classList.remove('hidden');
+            icons();
         }
 
         function closeProfileModal() {
@@ -1688,7 +1991,7 @@
         }
 
         // ==========================================
-        // VYKRESLOVÁNÍ UI A ANALÝZA ANALYTIKA
+        // VYKRESLOVÁNÍ UI A ANALÝZA TRENÉRA
         // ==========================================
         function renderAll() {
             if (!appState.profile) return;
@@ -1696,9 +1999,11 @@
             const pos = appState.profile.position;
             const posInfo = POSITION_DATA[pos];
 
+            // 1. Aktualizace hlavičky
             document.getElementById('header-player-subtitle').innerText = 
                 `ID: ${appState.profile.name.toUpperCase()} // ${posInfo.name.toUpperCase()} // ${LEVEL_NAMES[appState.profile.level]}`;
 
+            // 2. Aktualizace checkboxů chyb (zachová případně rozklikané hodnoty)
             const previouslyChecked = new Set(
                 Array.from(document.querySelectorAll('input[name="tr-mistake"]:checked')).map(cb => cb.value)
             );
@@ -1711,6 +2016,7 @@
                 </label>
             `).join('');
 
+            // 3. Přizpůsobení štítků a limitů zápasových metrik podle postu
             const isGK = pos === 'GK';
             const isDefender = DEFENSIVE_POSITIONS.has(pos);
 
@@ -1718,6 +2024,7 @@
             document.getElementById('m-goals-label').innerText = isGK ? 'Čistá konta' : 'Góly';
             document.getElementById('m-assists-label').innerText = isGK ? 'Obdržené góly' : 'Asistence';
 
+            // 4. Výpočet statistik filtrovaných pro aktuální post
             const scopedMatches = appState.matches.filter(m => !m.positionAtTime || m.positionAtTime === pos);
             const totMatches = scopedMatches.length;
             const totGoals = scopedMatches.reduce((sum, m) => sum + m.goals, 0);
@@ -1752,35 +2059,35 @@
             document.getElementById('stat-summary-rating').innerText = `AVG RATING (${pos}): ${avgMatchRating}`;
 
             const totMatchesEl = document.getElementById('tot-matches');
-            totMatchesEl.innerText = `${totMatches}`;
-            totMatchesEl.title = `Na postu ${pos}: ${totMatches} | Celkem v archivu: ${appState.matches.length}`;
+            totMatchesEl.innerText = totMatches;
+            totMatchesEl.title = `Celkem zápasů v archivu: ${appState.matches.length}`;
             document.getElementById('tot-minutes').innerText = `${totMinutes}'`;
 
+            // Celoživotní kariérní souhrn napříč všemi posty
             const careerTotalMatches = appState.matches.length;
-            const careerTotalMinutes = appState.matches.reduce((sum, m) => sum + m.minutes, 0);
+            const careerTotalMinutes = appState.matches.reduce((s, m) => s + m.minutes, 0);
             const careerAvgRating = careerTotalMatches > 0
-                ? (appState.matches.reduce((sum, m) => sum + m.rating, 0) / careerTotalMatches).toFixed(1)
+                ? (appState.matches.reduce((s, m) => s + m.rating, 0) / careerTotalMatches).toFixed(1)
                 : '-';
             const fieldMatches = appState.matches.filter(m => m.positionAtTime !== 'GK');
-            const careerFieldGoals = fieldMatches.reduce((sum, m) => sum + m.goals, 0);
-            const careerFieldAssists = fieldMatches.reduce((sum, m) => sum + m.assists, 0);
-            const gkCleanSheets = appState.matches.filter(m => m.positionAtTime === 'GK').reduce((sum, m) => sum + m.goals, 0);
+            const gkMatches = appState.matches.filter(m => m.positionAtTime === 'GK');
+            const careerFieldGoals = fieldMatches.reduce((s, m) => s + m.goals, 0);
+            const careerFieldAssists = fieldMatches.reduce((s, m) => s + m.assists, 0);
+            const careerCleanSheets = gkMatches.reduce((s, m) => s + m.goals, 0);
 
-            const careerParts = [
-                `${careerTotalMatches} zápasů`,
-                `${careerTotalMinutes}'`,
-                `Rating: ${careerAvgRating}`
-            ];
+            let careerParts = [`${careerTotalMatches} zápasů`, `${careerTotalMinutes}'`];
             if (fieldMatches.length > 0) careerParts.push(`${careerFieldGoals}G + ${careerFieldAssists}A`);
-            if (gkCleanSheets > 0) careerParts.push(`${gkCleanSheets} ČK`);
+            if (gkMatches.length > 0) careerParts.push(`${careerCleanSheets} ČK`);
+            careerParts.push(`Rating: ${careerAvgRating}`);
             document.getElementById('career-matches-summary').innerText = careerParts.join(' // ');
 
+            // Tréninkový průměr pro aktuální post + poměr (aktuální post / celkem)
             const currentPositionTrainings = appState.trainings.filter(t => t.positionAtTime === pos);
             const avgTrRating = currentPositionTrainings.length > 0
                 ? (currentPositionTrainings.reduce((sum, t) => sum + t.rating, 0) / currentPositionTrainings.length).toFixed(1)
                 : '-';
             document.getElementById('stat-summary-trainings').innerText = `${currentPositionTrainings.length} / ${appState.trainings.length}`;
-            document.getElementById('stat-summary-feeling').innerText = `INDEX VÝKONU (${pos}): ${avgTrRating} / 10`;
+            document.getElementById('stat-summary-feeling').innerText = `INDEX (${pos}): ${avgTrRating} / 10`;
 
             document.getElementById('stat-summary-gym').innerText = `${appState.gymLogs.length}`;
             document.getElementById('stat-summary-top-lift').innerText = appState.gymLogs.length > 0 
@@ -1790,7 +2097,10 @@
             document.getElementById('stat-summary-level').innerText = LEVEL_NAMES[appState.profile.level];
             document.getElementById('stat-summary-position').innerText = `POST: ${posInfo.name.toUpperCase()}`;
 
+            // 5. Vygenerování Analytika a radaru chyb
             generateCoachAdvice();
+
+            // 6. Vykreslení seznamů historie
             renderTrainingsList();
             renderGymList();
             renderMatchesList();
@@ -1991,7 +2301,7 @@
                                 </div>
                                 <div class="text-xs font-mono text-cyan-300/70 mt-0.5">${formatDate(tr.date)} // POST: ${escapeHTML(postLabel)}${escapeHTML(levelLabel)}</div>
                             </div>
-                            <button onclick="deleteTraining(${Number(tr.id)})" class="text-slate-500 hover:text-rose-400 p-1.5 transition shrink-0" title="Smazat">
+                            <button type="button" onclick="deleteTraining(${Number(tr.id)})" class="text-slate-500 hover:text-rose-400 p-1.5 transition shrink-0" title="Smazat">
                                 <i data-lucide="trash-2" class="w-4 h-4"></i>
                             </button>
                         </div>
@@ -2026,7 +2336,7 @@
                         <div class="text-xs font-mono text-cyan-300/70 mt-1">${formatDate(g.date)} // ${escapeHTML(g.category)}</div>
                         ${g.notes ? `<p class="text-xs text-slate-300 mt-1.5 break-words">${escapeHTML(g.notes)}</p>` : ''}
                     </div>
-                    <button onclick="deleteGym(${Number(g.id)})" class="text-slate-500 hover:text-rose-400 p-1.5 transition shrink-0" title="Smazat">
+                    <button type="button" onclick="deleteGym(${Number(g.id)})" class="text-slate-500 hover:text-rose-400 p-1.5 transition shrink-0" title="Smazat">
                         <i data-lucide="trash-2" class="w-4 h-4"></i>
                     </button>
                 </div>
@@ -2070,7 +2380,7 @@
                                     <span class="text-slate-500">// ${escapeHTML(contextParts.join(' | '))}</span>
                                 </div>
                             </div>
-                            <button onclick="deleteMatch(${Number(m.id)})" class="text-slate-500 hover:text-rose-400 p-1.5 transition shrink-0" title="Smazat">
+                            <button type="button" onclick="deleteMatch(${Number(m.id)})" class="text-slate-500 hover:text-rose-400 p-1.5 transition shrink-0" title="Smazat">
                                 <i data-lucide="trash-2" class="w-4 h-4"></i>
                             </button>
                         </div>
@@ -2143,3 +2453,6 @@
     </script>
 </body>
 </html>
+```
+
+The syntax error is gone, and clicking **„Vstoupit na hřiště“** or **„O aplikaci & Tutoriál“** on the welcome screen now works properly. You can also click the PitchPulse logo in the top-left corner at any time to reopen the welcome screen.
