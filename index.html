@@ -185,6 +185,7 @@
                     <option value="en">EN</option>
                     <option value="sk">SK</option>
                     <option value="bg">BG</option>
+                    <option value="ar">AR</option>
                 </select>
                 <button type="button" onclick="openTutorialModal(true)" id="btn-header-help" data-i18n-aria="aria_about" class="flex items-center justify-center w-9 h-9 bg-slate-900/80 hover:bg-cyan-950/80 text-cyan-300 rounded-lg text-xs font-mono font-bold transition border border-cyan-500/35 hover:border-cyan-400" aria-label="O aplikaci a tutoriál">
                     <i data-lucide="help-circle" class="w-4 h-4 text-cyan-400 shrink-0"></i>
@@ -192,33 +193,6 @@
                 <button type="button" id="android-install-btn" onclick="triggerAndroidInstall()" data-i18n-aria="btn_install" class="hidden flex items-center gap-1.5 bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-200 px-2.5 sm:px-3 py-2 rounded-lg text-xs font-mono font-bold uppercase tracking-wider transition border border-cyan-400 shadow-[0_0_15px_rgba(0,243,255,0.25)]" aria-label="Instalovat">
                     <i data-lucide="smartphone-charging" class="w-4 h-4 text-cyan-300 shrink-0"></i>
                     <span class="hidden sm:inline" data-i18n="btn_install">Instalovat</span>
-                </button>
-                <div class="min-w-0 flex-1">
-                    <h1 class="font-display font-bold text-base sm:text-xl tracking-wider text-white flex items-center gap-2">
-                        <span>PITCH<span class="text-cyan-400 neon-text-cyan">PULSE</span></span>
-                        <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-400/40 tracking-widest shrink-0">HUD 3.9</span>
-                    </h1>
-                    <div class="flex items-center gap-2 mt-0.5 min-w-0">
-                        <span class="w-2 h-2 shrink-0 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_#00ff88]"></span>
-                        <p id="header-player-subtitle" class="text-[11px] sm:text-xs font-mono text-cyan-200/80 tracking-wide truncate">SYSTEM INIT...</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Tlačítka v hlavičce -->
-            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <select id="lang-select-header" onchange="setLanguage(this.value)" aria-label="Language" class="h-9 bg-slate-900/90 hover:bg-cyan-950/80 text-cyan-300 rounded-lg px-2 text-xs font-mono font-bold uppercase border border-cyan-500/35 focus:outline-none focus:border-cyan-400 cursor-pointer">
-                    <option value="cs">CZ</option>
-                    <option value="en">EN</option>
-                    <option value="sk">SK</option>
-                    <option value="bg">BG</option>
-                </select>
-                <button type="button" onclick="openTutorialModal(true)" id="btn-header-help" class="flex items-center justify-center w-9 h-9 bg-slate-900/80 hover:bg-cyan-950/80 text-cyan-300 rounded-lg text-xs font-mono font-bold transition border border-cyan-500/35 hover:border-cyan-400" aria-label="About and Tutorial">
-                    <i data-lucide="help-circle" class="w-4 h-4 text-cyan-400 shrink-0"></i>
-                </button>
-                <button type="button" id="android-install-btn" onclick="triggerAndroidInstall()" class="hidden flex items-center gap-1.5 bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-200 px-2.5 sm:px-3 py-2 rounded-lg text-xs font-mono font-bold uppercase tracking-wider transition border border-cyan-400 shadow-[0_0_15px_rgba(0,243,255,0.25)]">
-                    <i data-lucide="smartphone-charging" class="w-4 h-4 text-cyan-300 shrink-0"></i>
-                    <span data-i18n="btn_install">Instalovat</span>
                 </button>
                 <button type="button" onclick="requestDemoData()" id="btn-header-demo" class="flex items-center gap-1.5 bg-emerald-950/60 hover:bg-emerald-900/60 text-emerald-300 px-2.5 sm:px-3 py-2 rounded-lg text-xs font-mono font-bold uppercase tracking-wider transition border border-emerald-500/40 hover:border-emerald-400 shadow-[0_0_15px_rgba(0,255,136,0.12)]">
                     <i data-lucide="flask-conical" class="w-4 h-4 text-emerald-400 shrink-0"></i>
@@ -679,11 +653,12 @@
             
             <!-- Přepínač jazyků přímo na uvítací obrazovce -->
             <div class="flex justify-center">
-                <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-900/90 border border-cyan-500/30 shadow-[0_0_20px_rgba(0,243,255,0.12)]">
+                <div class="inline-flex flex-wrap justify-center items-center gap-1 p-1 rounded-xl bg-slate-900/90 border border-cyan-500/30 shadow-[0_0_20px_rgba(0,243,255,0.12)]">
                     <button type="button" onclick="setLanguage('cs')" data-lang-btn="cs" class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold uppercase transition">CZ</button>
                     <button type="button" onclick="setLanguage('en')" data-lang-btn="en" class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold uppercase transition">EN</button>
                     <button type="button" onclick="setLanguage('sk')" data-lang-btn="sk" class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold uppercase transition">SK</button>
                     <button type="button" onclick="setLanguage('bg')" data-lang-btn="bg" class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold uppercase transition">BG</button>
+                    <button type="button" onclick="setLanguage('ar')" data-lang-btn="ar" class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold uppercase transition">AR</button>
                 </div>
             </div>
 
@@ -832,7 +807,7 @@
     <!-- JAVASCRIPT LOGIKA APLIKACE -->
     <script>
         // ==========================================
-        // VÍCEJAZYČNÝ SYSTÉM (CZ / EN / SK / BG)
+        // VÍCEJAZYČNÝ SYSTÉM (CZ / EN / SK / BG / AR)
         // ==========================================
         let currentLang = 'cs';
 
@@ -1488,6 +1463,169 @@
                 aria_lang: "Избор на език",
                 aria_close: "Затвори",
                 aria_delete: "Изтрий записа"
+            },
+            ar: {
+                welcome_sub: "دفترك التكتيكي الشخصي، متتبع اللياقة البدنية والمحلل الذكي المخصص لمركزك في كرة القدم.",
+                btn_enter_pitch: "ادخل إلى الملعب",
+                btn_about_tut: "حول التطبيق والدليل",
+                badge_7pos: "7 مراكز كرة قدم",
+                badge_privacy: "خصوصية 100%",
+                tut_modal_title: "حول التطبيق والدليل",
+                tut_tab_about: "حول التطبيق",
+                tut_tab_steps: "الشرح (4 خطوات)",
+                about_what_title: "ما هو PITCHPULSE؟",
+                about_what_desc: "<strong>PitchPulse</strong> هو دفتر كرة قدم شخصي ومحلل تكتيكي مصمم للاعبين من جميع المستويات – من الهواة إلى المحترفين. يساعدك على التخلص بشكل منهجي من الأخطاء الخاصة بمركزك في الملعب.",
+                about_f1_t: "تحليل مخصص للمركز",
+                about_f1_d: "قاعدة بيانات تضم 35 خطأً محدداً وتدريبات تكتيكية لجميع المراكز السبعة (من حارس المرمى إلى المهاجم).",
+                about_f2_t: "تطور المسيرة",
+                about_f2_d: "متى غيّرت مركزك أو مستوى الدوري، تحتفظ السجلات التاريخية بسياقها الأصلي.",
+                about_f3_t: "الخصوصية ودون إنترنت",
+                about_f3_d: "يتم حفظ جميع البيانات محلياً على جهازك مع دعم النسخ الاحتياطي والاستعادة بصيغة JSON.",
+                about_f4_t: "موسم تجريبي",
+                about_f4_d: "قم بتحميل بيانات نصف موسم كامل لمهاجم بنقرة واحدة لتجربة جميع التحليلات والرسوم البيانية.",
+                btn_start_tut: "ابدأ الشرح",
+                tut_prev: "السابق ←",
+                tut_next: "→ الخطوة التالية",
+                tut_finish: "ادخل إلى الملعب ✓",
+                tut_step_label: "خطوة",
+                btn_install: "تثبيت",
+                btn_demo: "بيانات تجريبية (ST)",
+                btn_profile: "الملف الشخصي",
+                nav_hud: "لوحة التحليل",
+                nav_training: "التدريب",
+                nav_gym: "اللياقة",
+                nav_matches: "المباريات",
+                stat_mga: "مباريات / أهداف / تمريرات",
+                stat_gk_mga: "مباريات / شباك نظيفة / مستقبلة",
+                stat_def_mga: "مباريات / دقائق",
+                card_trainings: "التدريبات (المركز/الكل)",
+                card_gym: "السجلات البدنية",
+                card_level: "الدوري / المستوى",
+                coach_title: "المحلل التكتيكي والمنهجية",
+                coach_sub: "تقييم المركز والمستوى والقدم والأخطاء",
+                btn_recalc: "إعادة الحساب",
+                radar_title: "كاشف نقاط الضعف",
+                radar_badge: "المركز",
+                radar_sub: "تكرار الأخطاء في مركزك الحالي",
+                btn_new_training: "تسجيل تدريب جديد",
+                log_title: "سجل نشاط النظام (زمنياً)",
+                tr_form_title: "تسجيل وحدة تدريبية",
+                tr_form_sub: "أدخل تقييم الأداء وحدد الأخطاء التكتيكية أو الفنية.",
+                lbl_date: "التاريخ",
+                lbl_tr_type: "نوع التدريب",
+                lbl_tr_rating: "مؤشر الأداء (الشعور)",
+                scale_min: "01 // حرج",
+                scale_mid: "05 // قياسي",
+                scale_max: "10 // مثالي",
+                lbl_mistakes: "الأخطاء المكتشفة",
+                lbl_tr_notes: "ملاحظات تكتيكية",
+                ph_tr_notes: "اكتب ملاحظاتك من التدريب، دقة التمريرات، التحرك بدون كرة...",
+                btn_save_db: "حفظ في قاعدة البيانات",
+                tr_archive_title: "أرشيف بيانات التدريب",
+                gym_form_title: "صالة اللياقة والمقاييس البدنية",
+                gym_form_sub: "سجّل أوزان القوة، أزمنة السرعة واختبارات التحمل.",
+                lbl_gym_sector: "القسم",
+                lbl_gym_ex: "التمرين / الاختبار",
+                ph_gym_ex: "مثال: سكوات، سبرنت 30م، اختبار يو-يو...",
+                lbl_gym_val: "القيمة / الزمن / الوزن",
+                ph_gym_val: "مثال: 110 كجم / 4.15 ث",
+                lbl_gym_sets: "الحجم (مجموعات × تكرار)",
+                ph_gym_sets: "مثال: 4×6 أو 30 م",
+                lbl_gym_notes: "ملاحظة بدنية",
+                ph_gym_notes: "مثال: انفجارية عالية، تكراران إضافيان احتياطياً...",
+                btn_save_gym: "تسجيل الأداء البدني",
+                gym_archive_title: "سجلات القوة واللياقة",
+                m_form_title: "إحصائيات المباراة",
+                m_form_sub: "سجّل الدقائق الملعوبة، الإنتاجية وتقييم الأداء في المباراة.",
+                lbl_m_opp: "الخصم / النتيجة",
+                ph_m_opp: "مثال: نادي الاتحاد (2:1)",
+                lbl_m_min: "الدقائق",
+                lbl_m_goals: "الأهداف",
+                lbl_m_assists: "التمريرات الحاسمة",
+                lbl_m_cs: "شباك نظيفة",
+                lbl_m_gc: "أهداف مستقبلة",
+                lbl_m_rating: "تقييم المباراة",
+                lbl_m_notes: "تحليل المباراة",
+                ph_m_notes: "اللحظات الحاسمة، الالتحامات، الشباك النظيفة، الأخطاء التكتيكية...",
+                btn_save_match: "حفظ بيانات المباراة",
+                tot_matches: "المباريات (المركز)",
+                tot_minutes: "الدقائق (المركز)",
+                tot_gc_short: "أهداف مستقبلة",
+                career_label: "المسيرة الكاملة:",
+                prof_title: "إعدادات اللاعب",
+                prof_sub: "حدد مركزك الأساسي ومستوى المنافسة. تحتفظ السجلات التاريخية بسياقها الأصلي.",
+                lbl_prof_name: "الاسم / اللقب",
+                ph_prof_name: "مثال: أحمد علي",
+                lbl_prof_pos: "المركز الأساسي في الملعب",
+                lbl_prof_lvl: "مستوى المنافسة",
+                lbl_prof_foot: "القدم المفضلة",
+                btn_activate_prof: "تفعيل الملف الشخصي",
+                btn_export: "تحميل JSON",
+                btn_import: "استعادة JSON",
+                btn_backup_first: "تحميل نسخة احتياطية أولاً (JSON)",
+                btn_cancel: "إلغاء",
+                btn_confirm: "تأكيد",
+                records_suffix: "سجلات",
+                no_data_pos: "لا توجد بيانات للمركز",
+                no_mistake_yet: "لا توجد أخطاء مسجلة بعد",
+                no_data_sub: "سجّل أول تدريب في هذا المركز لبدء التشخيص.",
+                no_mistake_sub: "عند التقييمات المنخفضة، أضف سبباً محدداً لتحليل أدق.",
+                dir_header: ">> توجيهات المستوى والمركز والقدم",
+                corr_header: ">> بروتوكول تصحيح الأخطاء",
+                algo_header: "الخوارزمية الأساسية للمركز",
+                hist_header: "تطور المسيرة // أخطاء من مركز سابق",
+                gym_rec_tip: "نصيحة: أدخل البيانات البدنية في قسم <strong>اللياقة</strong> لإكمال ملفك.",
+                low_idx_title: "تحذير: انخفاض مؤشر الأداء",
+                empty_tr: "قاعدة بيانات التدريب فارغة. سجّل أول وحدة على اليمين.",
+                empty_gym: "لا توجد بيانات بدنية في الأرشيف.",
+                empty_match: "لا توجد إحصائيات مباريات للعرض.",
+                empty_log: "[النظام بانتظار البيانات]",
+                load_more: "عرض سجلات أقدم",
+                remaining: "متبقٍ",
+                lbl_rating_short: "التقييم",
+                lbl_min_short: "دق",
+                lbl_index_short: "المؤشر",
+                lbl_post_short: "المركز",
+                lbl_avg_rating_short: "متوسط التقييم",
+                lbl_rating_word: "التقييم",
+                banner_prompt: "<span class=\"font-display font-bold text-cyan-300 uppercase\">تثبيت التطبيق:</span> احفظ PitchPulse على شاشة هاتفك بنقرة واحدة.",
+                banner_ios: "<span class=\"font-display font-bold text-cyan-300 uppercase\">التثبيت على iPhone:</span> اضغط على <strong class=\"text-white\">مشاركة</strong> في Safari بالأسفل واختر <strong class=\"text-emerald-300\">إضافة إلى الشاشة الرئيسية</strong>.",
+                banner_android: "<span class=\"font-display font-bold text-cyan-300 uppercase\">التثبيت على Android:</span> اضغط على <strong class=\"text-white\">⋮ (القائمة)</strong> في الأعلى واختر <strong class=\"text-emerald-300\">إضافة إلى الشاشة الرئيسية / تثبيت</strong>.",
+                dlg_restore_title: "استعادة النسخة الاحتياطية من ملف؟",
+                dlg_restore_body: "تم العثور على الملف الشخصي \"{name}\" ({tr} تدريب، {m} مباراة). سيتم استبدال البيانات الحالية.",
+                dlg_demo_title: "استبدال الملف الشخصي والبيانات؟",
+                dlg_demo_body: "تحميل الموسم التجريبي سيستبدل جميع تدريباتك وسجلات اللياقة والمباريات والملف الحالي. هل تريد المتابعة؟",
+                dlg_low_title: "مؤشر منخفض بدون تحديد خطأ",
+                dlg_low_body: "أدخلت مؤشر أداء منخفضاً ({r}/10) دون تحديد أي خطأ. هل تريد الحفظ رغم ذلك؟",
+                dlg_del_tr_t: "حذف سجل التدريب؟",
+                dlg_del_tr_b: "سيتم حذف هذا السجل نهائياً وإعادة حساب الإحصائيات.",
+                dlg_del_gym_t: "حذف السجل البدني؟",
+                dlg_del_gym_b: "سيتم حذف هذا السجل من أرشيف اللياقة نهائياً.",
+                dlg_del_m_t: "حذف سجل المباراة؟",
+                dlg_del_m_b: "سيتم حذف إحصائيات هذه المباراة نهائياً.",
+                toast_installed: "تم تثبيت PITCHPULSE على الجهاز",
+                toast_corrupt: "البيانات تالفة // تم حفظ نسخة احتياطية",
+                toast_save_err: "خطأ في الحفظ // تحقق من مساحة التخزين",
+                toast_rollback: "خطأ في الكتابة // تمت استعادة البيانات",
+                toast_export: "تم تحميل النسخة الاحتياطية JSON",
+                toast_restore_ok: "تمت استعادة النسخة الاحتياطية بنجاح",
+                toast_restore_err: "خطأ في الاستيراد // ملف JSON غير صالح",
+                toast_demo_ok: "تم تحميل بيانات نصف الموسم التجريبية",
+                toast_invalid_name: "أدخل اسماً صالحاً",
+                toast_prof_ok: "تمت مزامنة الملف الشخصي للاعب",
+                toast_tr_ok: "تم حفظ التدريب // تم تحديث التحليل",
+                toast_del_ok: "تم حذف السجل",
+                toast_gym_ok: "تم حفظ السجل البدني",
+                toast_m_range: "خطأ // القيم خارج النطاق المسموح",
+                toast_m_zero: "خطأ // لا يمكن تسجيل أهداف أو تمريرات في 0 دقيقة",
+                toast_m_gk_cs: "خطأ // الحد الأقصى للشباك النظيفة هو 1 لكل مباراة",
+                toast_m_gk_gc: "خطأ // لا يمكن تسجيل شباك نظيفة مع أهداف مستقبلة",
+                toast_m_ok: "تم حفظ بيانات المباراة",
+                aria_welcome: "الشاشة الترحيبية",
+                aria_about: "حول التطبيق والدليل",
+                aria_lang: "اختيار اللغة",
+                aria_close: "إغلاق",
+                aria_delete: "حذف السجل"
             }
         };
 
@@ -1593,7 +1731,7 @@
                     "amatér": "Na amatérskej úrovni urobíš najväčší rozdiel dobrou fyzickou kondíciou, prvým dotykom a pokojom na lopte.",
                     "kraj": "V krajských súťažiach rozhoduje rýchlosť prepínania medzi útokom a obranou a dôraz v osobných súbojoch.",
                     "divize": "Na poloprofi úrovni už nie je čas na viac dotykov. Kľúčové je skenovanie priestoru pred prevzatím lopty.",
-                    "akademie": "V mládežníckej akadémii sa sústreď na hernú inteligenciu, technickú čistotu v maximálnej rýchlosti a taktickú disciplínu.",
+                    "akademie": "V mládežníckej akadémii sa sústreď na hernú inteligenci, technickú čistotu v maximálnej rýchlosti a taktickú disciplínu.",
                     "profi": "Na profesionálnej úrovni rozhodujú detaily – regenerácia, silová výbušnosť, mentálna odolnosť a 100% plnenie taktických pokynov."
                 }
             },
@@ -1630,6 +1768,41 @@
                     "divize": "На полупрофесионално ниво няма време за излишни докосвания. Сканирането на терена преди получаване на топката е ключово.",
                     "akademie": "В юношеската академия се фокусирай върху игровия интелект, чистата техника на максимална скорост и тактическата дисциплина.",
                     "profi": "На професионално ниво решават детайлите – възстановяване, експлозивна сила, психическа устойчивост и 100% тактическа дисциплина."
+                }
+            },
+            ar: {
+                trTypes: ["تدريب جماعي", "تقنية فردية", "تكتيك وتمارين لعب", "إنهاء الهجمات والتسديد", "السرعة والرشاقة"],
+                gymCats: ["القوة (الأرجل / الجذع)", "القوة (الجزء العلوي)", "السرعة والسبرنت", "التحمل والجري", "الانفجارية والبليومتريك"],
+                levels: {
+                    "amatér": "دوري الهواة / المناطق",
+                    "kraj": "البطولة الإقليمية",
+                    "divize": "شبه محترف / الدرجة الثالثة",
+                    "akademie": "أكاديمية الشباب / النخبة",
+                    "profi": "المستوى الاحترافي (الدرجة 1 / 2)"
+                },
+                levelShort: {
+                    "amatér": "دوري الهواة",
+                    "kraj": "دوري إقليمي",
+                    "divize": "شبه محترف",
+                    "akademie": "أكاديمية شباب",
+                    "profi": "دوري محترفين"
+                },
+                feet: {
+                    "Pravá": "اليمنى",
+                    "Levá": "اليسرى",
+                    "Obě (Obounohý)": "كلتا القدمين"
+                },
+                footTips: {
+                    "Pravá": "القدم اليمنى المفضلة: خصص 10 دقائق بعد كل تدريب للمسة الأولى والتمرير بالقدم اليسرى تحت الضغط.",
+                    "Levá": "القدم اليسرى المفضلة: استغل ميزة زوايا التمرير الطبيعية وتدرب على الإنهاء بقدمك اليمنى الأضعف.",
+                    "Obě (Obounohý)": "اللعب بكلتا القدمين ميزة تكتيكية هائلة – غيّر اتجاهك بشكل غير متوقع في المواجهات الفردية 1 ضد 1."
+                },
+                levelMultipliers: {
+                    "amatér": "في مستوى الهواة، تصنع الفارق الأكبر باللياقة البدنية واللمسة الأولى النظيفة والهدوء بالكرة.",
+                    "kraj": "في الدوريات الإقليمية، سرعة التحول بين الهجوم والدفاع والقوة في الالتحامات هي الحاسمة.",
+                    "divize": "في المستوى شبه الاحترافي، لا وقت للمسات إضافية. مسح الملعب قبل استلام الكرة أمر ضروري.",
+                    "akademie": "في أكاديمية الشباب، ركز على الذكاء الكروي والدقة الفنية في السرعة القصوى والانضباط التكتيكي.",
+                    "profi": "في المستوى الاحترافي، التفاصيل هي التي تحسم – الاستشفاء، القوة الانفجارية، الصلابة الذهنية وتنفيذ التعليمات 100%."
                 }
             }
         };
@@ -1753,6 +1926,36 @@
                     title: 'Получи персонални съвети и архивирай данните',
                     desc: 'На главния екран HUD & Анализатор виждаш най-честите си грешки и конкретни методи за коригирането им. В Профил можеш да изтеглиш JSON архив по всяко време.',
                     tip: 'Съвет: Можеш да отвориш това ръководство по всяко време чрез иконата (?) в горната лента.'
+                }
+            ],
+            ar: [
+                {
+                    icon: 'user-check', color: 'text-cyan-400',
+                    badge: 'خطوة 01 // إعدادات اللاعب',
+                    title: 'حدد مركزك ومستوى الدوري والقدم المفضلة',
+                    desc: 'ابدأ بإدخال اسمك ومركزك الأساسي في الملعب (مثل قلب الدفاع أو لاعب الوسط أو المهاجم) ومستوى المنافسة والقدم المفضلة. يمكنك تعديلها في أي وقت من الملف الشخصي.',
+                    tip: 'نصيحة: اضغط على "بيانات تجريبية (ST)" في الشريط العلوي لاستعراض بيانات نصف موسم كامل لمهاجم.'
+                },
+                {
+                    icon: 'crosshair', color: 'text-emerald-400',
+                    badge: 'خطوة 02 // التدريب وكشف الأخطاء',
+                    title: 'سجّل التدريبات وحدد الأخطاء التي حدثت',
+                    desc: 'في تبويب التدريب، قيّم شعورك بالأداء (1–10) وحدد الأخطاء الخاصة بمركزك (مثل التسلل أو فقدان الكرة تحت الضغط أو تأخر العودة للدفاع).',
+                    tip: 'نصيحة: إذا أدخلت تقييماً منخفضاً (≤ 3/10) دون اختيار خطأ، سيطلب منك النظام التأكيد.'
+                },
+                {
+                    icon: 'zap', color: 'text-amber-400',
+                    badge: 'خطوة 03 // اللياقة والمباريات',
+                    title: 'تتبع تمارين القوة وإحصائيات المباريات',
+                    desc: 'في قسم اللياقة، سجّل أوزان السكوات والسبرنت واختبارات التحمل. وفي المباريات، أدخل الدقائق والأهداف/التمريرات (الشباك النظيفة والأهداف المستقبلة للحارس) والتقييم.',
+                    tip: 'نصيحة: تفصل الإحصائيات تلقائياً بين مركزك الحالي وإجمالي مسيرتك الكاملة.'
+                },
+                {
+                    icon: 'brain-circuit', color: 'text-purple-400',
+                    badge: 'خطوة 04 // المحلل التكتيكي والنسخ الاحتياطي',
+                    title: 'احصل على نصائح مخصصة واحفظ نسخة احتياطية',
+                    desc: 'على الشاشة الرئيسية للوحة التحليل، ستشاهد أكثر أخطائك تكراراً مع تدريبات عملية لإصلاحها. يمكنك تصدير أو استعادة نسخة JSON من الملف الشخصي.',
+                    tip: 'نصيحة: يمكنك إعادة فتح هذا الدليل في أي وقت عبر أيقونة علامة الاستفهام (?) في الأعلى.'
                 }
             ]
         };
@@ -2141,6 +2344,134 @@
                     },
                     generalTip: "Нападателят се оценява по ефективността. Тренирай удар с първо докосване от различни ъгли и стабилност в единоборствата."
                 }
+            },
+            ar: {
+                GK: {
+                    name: "حارس مرمى (GK)",
+                    mistakes: {
+                        "Špatné postavení při střele z dálky": "تمركز سيء عند التسديدات البعيدة",
+                        "Váhání při výběhu na centr": "التردد عند الخروج للعرضيات",
+                        "Nepřesná rozehrávka nohou pod tlakem": "بناء لعب غير دقيق بالقدم تحت الضغط",
+                        "Vyrážení míče před sebe do nebezpečného prostoru": "تشتيت الكرة أمامك في مناطق خطرة",
+                        "Pozdní komunikace s obranou": "تأخر التواصل مع خط الدفاع"
+                    },
+                    advice: {
+                        "Špatné postavení při střele z dálky": "تدرّب على تضييق الزاوية والتحقق من موقعك بالنسبة للقائمين مع تحرك الكرة.",
+                        "Váhání při výběhu na centr": "اتخذ قرارك في جزء من الثانية: إما الخروج بقوة والنداء 'كُرتي!' أو البقاء على خط المرمى.",
+                        "Nepřesná rozehrávka nohou pod tlakem": "امسح الملعب لترى الزملاء المتاحين قبل الاستلام. وجّه لمستك الأولى بعيداً عن المهاجم الضاغط.",
+                        "Vyrážení míče před sebe do nebezpečného prostoru": "ركز على ثبات الرسغين وتوجيه التسديدات الصعبة نحو الجوانب بعيداً عن عمق المرمى.",
+                        "Pozdní komunikace s obranou": "كن قائداً صوتياً موجهاً. أعطِ أوامر قصيرة وواضحة ('ظهرك!'، 'تقدم!'، 'أغلق العمق!') قبل تمريرة الخصم."
+                    },
+                    generalTip: "الحارس الحديث هو اللاعب الحادي عشر في الملعب. خصص 20% من التدريب للعب بالقدم وردة الفعل السريعة في أول 3 أمتار."
+                },
+                CB: {
+                    name: "قلب دفاع (CB)",
+                    mistakes: {
+                        "Vystoupení z řady bez zajištění (díra za zády)": "الخروج من الخط دون تغطية (ترك مساحة خلفك)",
+                        "Prohrané hlavičkové souboje / špatný odhad míče": "خسارة الكرات الهوائية / تقدير خاطئ لمسار الكرة",
+                        "Zbytečné fauly v blízkosti vápna": "أخطاء غير ضرورية بالقرب من منطقة الجزاء",
+                        "Pomalá rozehrávka / alibistické přihrávky": "بناء لعب بطيء / تمريرات جانبية آمنة فقط",
+                        "Ztráta přehledu o útočníkovi za zády (ball-watching)": "فقدان مراقبة المهاجم خلفك (التركيز على الكرة فقط)"
+                    },
+                    advice: {
+                        "Vystoupení z řady bez zajištění (díra za zády)": "لا تخرج للضغط إلا عندما تتأكد أن شريكك في الدفاع أو لاعب الارتكاز يغطي ظهرك.",
+                        "Prohrané hlavičkové souboje / špatný odhad míče": "استخدم جسمك لكسب الموقع قبل القفز وأبعد المهاجم عن المسار المثالي للكرة.",
+                        "Zbytečné fauly v blízkosti vápna": "عندما يكون المهاجم بظهره للمرمى، امنعه من الدوران دون ارتكاب خطأ ووجّهه نحو الأطراف.",
+                        "Pomalá rozehrávka / alibistické přihrávky": "ابحث عن تمريرات تكسر الخطوط نحو الوسط. التقدم بالكرة 5 أمتار يجذب الضغط ويحرر زميلك.",
+                        "Ztráta přehledu o útočníkovi za zády (ball-watching)": "أثناء العرضيات، بدّل نظرك بين الكرة والمهاجم مع الحفاظ على تلامس خفيف باليد للشعور بحركته."
+                    },
+                    generalTip: "كقلب دفاع يجب أن تقرأ اللعب قبل ثانيتين. تدرّب على الحركة الدفاعية الجانبية والتمريرات القطرية الطويلة."
+                },
+                FB: {
+                    name: "ظهير أيسر / أيمن (LB/RB)",
+                    mistakes: {
+                        "Pozdní návrat do obrany po útočném výpadu": "تأخر العودة للدفاع بعد الصعود الهجومي",
+                        "Špatné zavírání zadní tyče při centru z druhé strany": "سوء تغطية القائم البعيد في العرضيات",
+                        "Prohrané souboje 1v1 na kraji hřiště": "خسارة المواجهات الفردية 1 ضد 1 على الطرف",
+                        "Nepřesné centry z běhu": "عرضيات غير دقيقة أثناء الجري السريع",
+                        "Špatné načasování náběhu za obranu": "توقيت سيء للانطلاق خلف الدفاع"
+                    },
+                    advice: {
+                        "Pozdní návrat do obrany po útočném výpadu": "بمجرد فقدان الكرة، يجب أن تكون أول انطلاقة عودة بسرعة 100% بأقصر طريق نحو منطقة جزائك.",
+                        "Špatné zavírání zadní tyče při centru z druhé strany": "عندما تكون الكرة على الجناح المقابل، ضُم للداخل لتغطية المهاجمين عند القائم البعيد.",
+                        "Prohrané souboje 1v1 na kraji hřiště": "اخفض مركز ثقلك ووجّه الجناح نحو خط التماس أو قدمه الأضعف دون الاندفاع المتهور.",
+                        "Nepřesné centry z běhu": "ارفع رأسك قبل إرسال العرضية. التمريرة الأرضية القوية للخلف غالباً ما تكون أخطر من العرضية العالية.",
+                        "Špatné načasování náběhu za obranu": "ابدأ انطلاقتك في اللحظة التي يسيطر فيها الجناح على الكرة ويستعد للتمرير."
+                    },
+                    generalTip: "الظهير يحتاج إلى قدرة تحمل عالية للسبرنت المتكرر. ركز على تدريبات السرعة المتقطعة وثبات الكاحل."
+                },
+                CDM: {
+                    name: "وسط دفاعي / ارتكاز (CDM)",
+                    mistakes: {
+                        "Ztráta míče při otáčení se středem hřiště": "فقدان الكرة عند الدوران في وسط الملعب",
+                        "Nedostatečné skenování prostoru (nepodíval ses přes rameno)": "عدم مسح المساحة خلفك قبل الاستلام",
+                        "Nechání volného prostoru mezi obranou a zálohou": "ترك مساحة فارغة بين الدفاع والوسط",
+                        "Pomalý přepínací mód po ztrátě míče (re-pressing)": "بطء التحول والضغط العكسي بعد فقدان الكرة",
+                        "Přehušťování prostoru (zbytečné sbíhání ke stoperům)": "تزاحم المساحة (النزول المبالغ فيه بين قلوب الدفاع)"
+                    },
+                    advice: {
+                        "Ztráta míče při otáčení se středem hřiště": "إذا لم تكن تعرف ما خلفك، العب بلمسة واحدة للخلف أو الجانب. لا تدر إلا بعد مسح المساحة مسبقاً.",
+                        "Nedostatečné skenování prostoru (nepodíval ses přes rameno)": "كوّن عادة النظر فوق كتفك مرتين قبل وصول تمريرة زميلك.",
+                        "Nechání volného prostoru mezi obranou a zálohou": "منطقتك الأساسية هي أمام قلوب الدفاع. عدّل موقعك باستمرار مع حركة الكرة.",
+                        "Pomalý přepínací mód po ztrátě míče (re-pressing)": "أول 3 ثوانٍ بعد فقدان الكرة حاسمة. اضغط فوراً أو أغلق زاوية التمرير للأمام.",
+                        "Přehušťování prostoru (zbytečné sbíhání ke stoperům)": "لا تنزل بين قلوب الدفاع إلا إذا ضغط الخصم بمهاجمين. حافظ على زوايا الاستلام في الوسط."
+                    },
+                    generalTip: "أنت عقل الفريق ودرعه الدفاعي. لمستك الأولى يجب أن تفتح اللعب للأمام دائماً."
+                },
+                CM: {
+                    name: "لاعب وسط مركزي (CM/CAM)",
+                    mistakes: {
+                        "Zdržování hry (příliš mnoho doteků s míčem)": "تأخير اللعب (كثرة اللمسات على الكرة)",
+                        "Malá podpora útoku ve vápně (pozdní náběhy z druhé vlny)": "ضعف المساندة الهجومية المتأخرة داخل منطقة الجزاء",
+                        "Ztráty v přečíslení / finální přihrávka": "فقدان الكرة في المرتدات / ضعف التمريرة الأخيرة",
+                        "Slabý důraz v osobních soubojích ve středu pole": "ضعف القوة البدنية في التحامات وسط الملعب",
+                        "Statický pohyb bez míče (schovávání se za soupeře)": "حركة ثابتة بدون كرة (الاختباء خلف الخصم)"
+                    },
+                    advice: {
+                        "Zdržování hry (příliš mnoho doteků s míčem)": "الوقت في الوسط هو الأقل. تدرّب على اللعب بلمستين: الأولى للتهيئة والثانية للتمرير.",
+                        "Malá podpora útoku ve vápně (pozdní náběhy z druhé vlny)": "عندما تكون الهجمة على الطرف، انطلق بسرعة نحو نقطة الجزاء؛ من هناك تأتي أهداف الوسط.",
+                        "Ztráty v přečíslení / finální přihrávka": "الصبر ودقة وزن التمريرة يحسمان الكرة الأخيرة. التقدم مترين إضافيين أحياناً يجذب المدافع.",
+                        "Slabý důraz v osobních soubojích ve středu pole": "ادخل الالتحامات بجسم مشدود (كتف بكتف) واستخدم جسدك لحماية الكرة.",
+                        "Statický pohyb bez míče (schovávání se za soupeře)": "بعد كل تمريرة، تحرك فوراً 3–4 خطوات إلى زاوية جديدة لتوفير خيار تمرير."
+                    },
+                    generalTip: "الفرق بين لاعب الوسط العادي والمميز هو الوعي المكاني والقدرة على التحكم في إيقاع اللعب."
+                },
+                W: {
+                    name: "جناح (LW/RW)",
+                    mistakes: {
+                        "Neúspěšné driblinky 1v1 (předvídatelné kličky)": "مراوغات غير ناجحة 1 ضد 1 (حركات متوقعة)",
+                        "Špatné rozhodování ve finální fázi (střela vs. přihrávka)": "قرارات سيئة في الثلث الأخير (التسديد مقابل التمرير)",
+                        "Malá aktivita bez míče (čekání na míč do nohy)": "نشاط منخفض بدون كرة (انتظار الكرة على القدم فقط)",
+                        "Nevypomáhání krajnímu bekovi v obraně": "عدم مساندة الظهير دفاعياً",
+                        "Zavírání se do slepých uliček u lajny": "حصر نفسك في مساحات مغلقة قرب خط التماس"
+                    },
+                    advice: {
+                        "Neúspěšné driblinky 1v1 (předvídatelné kličky)": "المراوغة تنجح بتغيير السرعة والاتجاه لا بالحركات المعقدة. أبطئ المدافع ثم انطلق بقوة.",
+                        "Špatné rozhodování ve finální fázi (střela vs. přihrávka)": "عندما تجذب مدافعين، هناك دائماً زميل حر. تدرّب على الدخول للعمق والتسديد نحو القائم البعيد.",
+                        "Malá aktivita bez míče (čekání na míč do nohy)": "نوّع بين طلب الكرة على قدمك والانطلاق خلف الدفاع لفتح المساحات.",
+                        "Nevypomáhání krajnímu bekovi v obraně": "في كرة القدم الحديثة يجب على الجناح مساندة الظهير والعودة بانتظام لخط الوسط.",
+                        "Zavírání se do slepých uliček u lajny": "عند الضغط قرب الخط، استخدم تمريرة سريعة (وان-تو) مع الوسط أو الظهير وانطلق للداخل."
+                    },
+                    generalTip: "سلاحك الأكبر هو الانفجارية في أول 10 أمتار والشجاعة في مواجهة المدافعين 1 ضد 1."
+                },
+                ST: {
+                    name: "مهاجم صريح (ST)",
+                    mistakes: {
+                        "Neproměňování vyložených šancí / zbrklost v zakončení": "إضاعة الفرص المحققة / التسرع في الإنهاء",
+                        "Časté chycení v ofsajdu": "الوقوع المتكرر في مصيدة التسلل",
+                        "Ztráta míče zády k bráně (neudržení míče)": "فقدان الكرة بظهرك للمرمى",
+                        "Špatný pohyb ve vápně při centrech (běh na stejné místo)": "تحرك سيء داخل منطقة الجزاء عند العرضيات",
+                        "Malá aktivita při presingu rozehrávky soupeře": "انخفاض الحدة عند الضغط على بناء لعب الخصم"
+                    },
+                    advice: {
+                        "Neproměňování vyložených šancí / zbrklost v zakončení": "حافظ على تركيز عينيك على الكرة ولا تبحث عن القوة فقط. التسديد الموجه بباطن القدم أكثر فاعلية.",
+                        "Časté chycení v ofsajdu": "ابدأ انطلاقتك بشكل قوسي بمحاذاة خط الدفاع لترى الكرة وآخر مدافع في نفس اللحظة.",
+                        "Ztráta míče zády k bráně (neudržení míče)": "تحسس موقع المدافع قبل وصول الكرة، ثبت جذعك ومهد الكرة من لمسة واحدة.",
+                        "Špatný pohyb ve vápně při centrech (běh na stejné místo)": "استخدم حركة مزدوجة – أوهم المدافع بالتوجه للقائم القريب ثم انطلق للبعيد (أو العكس).",
+                        "Malá aktivita při presingu rozehrávky soupeře": "اضغط على قلوب الدفاع بزاوية تغلق التمرير نحو لاعب الارتكاز."
+                    },
+                    generalTip: "يُقيّم المهاجم بكفاءته. تدرّب على الإنهاء من لمسة واحدة من زوايا متنوعة والثبات في الالتحامات."
+                }
             }
         };
 
@@ -2239,6 +2570,7 @@
             currentLang = lang;
             safeSet('pitchpulse_lang', lang);
             document.documentElement.lang = lang;
+            document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
 
             const headerSel = document.getElementById('lang-select-header');
             if (headerSel) headerSel.value = lang;
@@ -2278,7 +2610,7 @@
                 renderAll();
             }
             if (!silent) {
-                const langNames = { cs: 'ČEŠTINA', en: 'ENGLISH', sk: 'SLOVENČINA', bg: 'БЪЛГАРСКИ' };
+                const langNames = { cs: 'ČEŠTINA', en: 'ENGLISH', sk: 'SLOVENČINA', bg: 'БЪЛГАРСКИ', ar: 'العربية' };
                 showToast(`LANGUAGE // ${langNames[lang]}`);
             }
         }
@@ -2882,6 +3214,7 @@
             if (currentLang === 'en') return n === 1 ? 'the last training' : `the last ${n} trainings`;
             if (currentLang === 'sk') return n === 1 ? 'poslednom tréningu' : `posledných ${n} tréningoch`;
             if (currentLang === 'bg') return n === 1 ? 'последната тренировка' : `последните ${n} тренировки`;
+            if (currentLang === 'ar') return n === 1 ? 'آخر تدريب' : `آخر ${n} تدريبات`;
             return n === 1 ? 'posledním tréninku' : `posledních ${n} trénincích`;
         }
 
@@ -3604,6 +3937,8 @@
                     ? `V ${trainingsPhrase(recentTrainings.length)} na poste <strong>${escapeHTML(translatedPosName)}</strong> evidujeme <strong>${lowRatings.length}× hodnotenie ≤ 3/10</strong>. Skontroluj únavu, regeneráciu a zapíš konkrétne príčiny.`
                     : currentLang === 'bg'
                     ? `В ${trainingsPhrase(recentTrainings.length)} на позиция <strong>${escapeHTML(translatedPosName)}</strong> отчитаме <strong>${lowRatings.length}× оценка ≤ 3/10</strong>. Провери умората, възстановяването и запиши конкретните причини.`
+                    : currentLang === 'ar'
+                    ? `في ${trainingsPhrase(recentTrainings.length)} كـ <strong>${escapeHTML(translatedPosName)}</strong>، رصدنا <strong>${lowRatings.length}× تقييم ≤ 3/10</strong>. راجع الإرهاق والاستشفاء وسجّل الأسباب المحددة.`
                     : `V ${trainingsPhrase(recentTrainings.length)} na postu <strong>${escapeHTML(translatedPosName)}</strong> evidujeme <strong>${lowRatings.length}× hodnocení ≤ 3/10</strong>. Zkontroluj únavu, regeneraci a zapiš konkrétní příčiny poklesu formy.`;
 
                 lowRatingAdvice = `
