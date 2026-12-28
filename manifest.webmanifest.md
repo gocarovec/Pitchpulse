@@ -1,5 +1,5 @@
 {
-  "name": "PitchPulse // Tactical HUD v4.0",
+  "name": "PitchPulse // Tactical HUD v4.1",
   "short_name": "PitchPulse",
   "description": "Osobní fotbalový deník, kondiční záznamník a taktický analytik.",
   "start_url": "./index.html",
