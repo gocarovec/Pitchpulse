@@ -2,7 +2,7 @@
 // Změny oproti v4.1: bezpečný precache CDN (no-cors i cors zvlášť),
 // network-first pro HTML, cache jen pro povolené externí originy,
 // správné volání waitUntil.
-const CACHE_NAME = 'pitchpulse-hud-v44';
+const CACHE_NAME = 'pitchpulse-hud-v45';
 
 const LOCAL_ASSETS = [
   './',
