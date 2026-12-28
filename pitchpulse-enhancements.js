@@ -112,6 +112,59 @@
     }
 
     /**
+     * Přidá podporu němčiny (DE) do přepínače jazyků i do objektů UI_STRINGS / OPTIONS_I18N.
+     */
+    function injectGermanLanguage() {
+        try {
+            // 1. Přidání volby "DE" do všech <select> přepínačů jazyka
+            const langSelects = document.querySelectorAll('#lang-select, #welcome-lang-select, select[onchange*="setLanguage"]');
+            langSelects.forEach(sel => {
+                if (!sel.querySelector('option[value="de"]')) {
+                    const opt = document.createElement('option');
+                    opt.value = 'de';
+                    opt.textContent = 'DE';
+                    sel.appendChild(opt);
+                }
+            });
+
+            // 2. Doplnění základního německého slovníku do UI_STRINGS, pokud ještě neexistuje
+            if (typeof UI_STRINGS !== 'undefined' && UI_STRINGS && !UI_STRINGS.de) {
+                UI_STRINGS.de = Object.assign({}, UI_STRINGS.en || {}, {
+                    nav_hud: 'HUD & Trainer',
+                    nav_training: 'Training',
+                    nav_gym: 'Bio-Gym',
+                    nav_matches: 'Spiele',
+                    btn_profile: 'Profil',
+                    btn_demo: 'Demo-Daten (ST)',
+                    btn_install: 'Installieren',
+                    btn_enter: 'AUF DEN PLATZ',
+                    btn_about: 'ÜBER DIE APP & TUTORIAL',
+                    tr_form_title: 'Trainingseinheit erfassen',
+                    gym_form_title: 'Bio-Gym & Athletikwerte',
+                    m_form_title: 'Spiel-Telemetrie',
+                    lbl_rating: 'BEWERTUNG',
+                    lbl_min: 'MIN',
+                    tut_prev: '← Zurück',
+                    tut_next: 'Nächster Schritt →',
+                    tut_finish: 'Fertig'
+                });
+            }
+
+            // 3. Překlad tlačítka přídavného modulu podle aktivního jazyka
+            if (typeof currentLang !== 'undefined' && currentLang === 'de') {
+                const bar = document.getElementById('streak-milestones-bar');
+                if (bar) {
+                    bar.innerHTML = bar.innerHTML
+                        .replace(/TÝDNŮ AKTIVITY/g, 'AKTIVE WOCHEN')
+                        .replace(/TRÉNINKŮ/g, 'TRAININGS');
+                }
+            }
+        } catch (err) {
+            console.warn('[PitchPulse Enhancements] DE jazyk přeskočen:', err);
+        }
+    }
+
+    /**
      * Vykreslí mini SVG graf pro cviky v Bio-Fitku, které mají alespoň 2 číselné záznamy.
      */
     function renderGymProgressCharts() {
@@ -188,6 +241,7 @@
      */
     function runAllEnhancements() {
         applyRtlAndTextFixes();
+        injectGermanLanguage();
         renderStreakBar();
         renderGymProgressCharts();
     }
