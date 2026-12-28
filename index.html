@@ -4,7 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://cdn.tailwindcss.com https://unpkg.com https://fonts.googleapis.com https://fonts.gstatic.com; manifest-src 'self'; worker-src 'self';">
-    <title>PitchPulse // TACTICAL HUD v4.0</title>
+    <title>PitchPulse // TACTICAL HUD v4.1</title>
+    <script>
+        // Okamžité nastavení jazyka a RTL směru ještě před vykreslením stránky (prevence probliknutí)
+        (function() {
+            try {
+                var saved = localStorage.getItem('pitchpulse_lang');
+                var lang = saved || ((navigator.language || 'cs').slice(0, 2).toLowerCase());
+                if (['cs', 'en', 'sk', 'bg', 'ar'].indexOf(lang) !== -1) {
+                    document.documentElement.lang = lang;
+                    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+                }
+            } catch (e) {}
+        })();
+    </script>
     <!-- iOS & Android Web App / PWA konfigurace -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -23,8 +36,8 @@
 
     <!-- Načtení Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Futuristické fonty Orbitron, Rajdhani a JetBrains Mono -->
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Futuristické fonty Orbitron, Rajdhani, JetBrains Mono + Noto Sans Arabic pro arabštinu -->
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- Ikony Lucide (připnutá stabilní verze) -->
     <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js" crossorigin="anonymous"></script>
     <script>
@@ -153,6 +166,19 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #00f3ff; 
         }
+
+        /* Správná typografie a napojování písmen pro arabštinu (RTL) */
+        :lang(ar), [dir="rtl"] body {
+            font-family: 'Noto Sans Arabic', 'Rajdhani', sans-serif;
+        }
+        [dir="rtl"] .tracking-wider,
+        [dir="rtl"] .tracking-widest,
+        [dir="rtl"] .tracking-wide {
+            letter-spacing: 0 !important;
+        }
+        [dir="rtl"] .rtl-flip {
+            transform: scaleX(-1);
+        }
     </style>
 </head>
 <body class="text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-cyan-500/30 selection:text-cyan-200 overflow-x-hidden">
@@ -169,7 +195,7 @@
                 <div class="min-w-0 flex-1">
                     <h1 class="font-display font-bold text-base sm:text-xl tracking-wider text-white flex items-center gap-2">
                         <span>PITCH<span class="text-cyan-400 neon-text-cyan">PULSE</span></span>
-                        <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-400/40 tracking-widest shrink-0">HUD 4.0</span>
+                        <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-400/40 tracking-widest shrink-0">HUD 4.1</span>
                     </h1>
                     <div class="flex items-center gap-2 mt-0.5 min-w-0">
                         <span class="w-2 h-2 shrink-0 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_#00ff88]"></span>
@@ -253,7 +279,7 @@
             
             <!-- Karty rychlých statistik -->
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                <div class="hud-panel hud-cut p-3.5 sm:p-4 border-l-2 border-l-emerald-400 min-w-0">
+                <div class="hud-panel hud-cut p-3.5 sm:p-4 border-s-2 border-s-emerald-400 min-w-0">
                     <div class="flex items-center justify-between text-cyan-300/70 mb-1.5 gap-1">
                         <span id="stat-label-mga" class="text-[11px] sm:text-xs font-bold uppercase tracking-widest truncate">Zápasy / G / A</span>
                         <i data-lucide="trophy" class="w-4 h-4 text-emerald-400 shrink-0"></i>
@@ -262,7 +288,7 @@
                     <div id="stat-summary-rating" class="text-[11px] font-mono text-emerald-400 mt-1 truncate">RATING: -</div>
                 </div>
 
-                <div class="hud-panel hud-cut p-3.5 sm:p-4 border-l-2 border-l-cyan-400 min-w-0">
+                <div class="hud-panel hud-cut p-3.5 sm:p-4 border-s-2 border-s-cyan-400 min-w-0">
                     <div class="flex items-center justify-between text-cyan-300/70 mb-1.5 gap-1">
                         <span data-i18n="card_trainings" class="text-[11px] sm:text-xs font-bold uppercase tracking-widest truncate">Tréninky (Post/Celk.)</span>
                         <i data-lucide="calendar-check" class="w-4 h-4 text-cyan-400 shrink-0"></i>
@@ -271,7 +297,7 @@
                     <div id="stat-summary-feeling" class="text-[11px] font-mono text-cyan-300/80 mt-1 truncate">INDEX: - / 10</div>
                 </div>
 
-                <div class="hud-panel hud-cut p-3.5 sm:p-4 border-l-2 border-l-amber-400 min-w-0">
+                <div class="hud-panel hud-cut p-3.5 sm:p-4 border-s-2 border-s-amber-400 min-w-0">
                     <div class="flex items-center justify-between text-cyan-300/70 mb-1.5 gap-1">
                         <span data-i18n="card_gym" class="text-[11px] sm:text-xs font-bold uppercase tracking-widest truncate">Fyzická Data</span>
                         <i data-lucide="flame" class="w-4 h-4 text-amber-400 shrink-0"></i>
@@ -280,13 +306,39 @@
                     <div id="stat-summary-top-lift" class="text-[11px] font-mono text-amber-300/80 mt-1 truncate">-</div>
                 </div>
 
-                <div class="hud-panel hud-cut p-3.5 sm:p-4 border-l-2 border-l-purple-400 min-w-0">
+                <div class="hud-panel hud-cut p-3.5 sm:p-4 border-s-2 border-s-purple-400 min-w-0">
                     <div class="flex items-center justify-between text-cyan-300/70 mb-1.5 gap-1">
                         <span data-i18n="card_level" class="text-[11px] sm:text-xs font-bold uppercase tracking-widest truncate">Soutěž / Úroveň</span>
                         <i data-lucide="shield-alert" class="w-4 h-4 text-purple-400 shrink-0"></i>
                     </div>
                     <div id="stat-summary-level" class="font-display text-xs sm:text-base font-bold text-white leading-tight break-words">-</div>
                     <div id="stat-summary-position" class="text-[11px] font-mono text-purple-300 mt-1 truncate">-</div>
+                </div>
+            </div>
+
+            <!-- Karta Formy, Trendu Ratingu (SVG Sparkline) a Sdílení PNG Karty -->
+            <div class="hud-panel rounded-xl p-4 sm:p-5 border border-cyan-500/25 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+                <div class="flex-1 min-w-0 space-y-2">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="trending-up" class="w-4 h-4 text-cyan-400 shrink-0"></i>
+                            <span data-i18n="form_title" class="font-display text-xs sm:text-sm font-bold text-white uppercase tracking-wider">Forma & Trend Ratingu (10 zápasů)</span>
+                        </div>
+                        <div id="form-dots-container" class="flex items-center gap-1.5"></div>
+                    </div>
+                    <div id="rating-sparkline-container" class="w-full h-14 bg-slate-950/70 rounded-lg border border-cyan-500/15 px-2 py-1 flex items-center justify-center">
+                        <span class="text-[11px] font-mono text-slate-500">-</span>
+                    </div>
+                </div>
+                <div class="flex sm:flex-row lg:flex-col gap-2 shrink-0">
+                    <button type="button" onclick="sharePlayerCardPng()" class="flex-1 py-2.5 px-4 rounded-lg bg-gradient-to-r from-cyan-500/20 to-emerald-500/20 hover:from-cyan-500/35 hover:to-emerald-500/35 border border-emerald-400/60 text-emerald-200 font-display text-[11px] font-bold uppercase tracking-wider transition flex items-center justify-center gap-2 shadow-[0_0_15px_rgba(0,255,136,0.15)]">
+                        <i data-lucide="share-2" class="w-4 h-4 shrink-0"></i>
+                        <span data-i18n="btn_share_card">Sdílet Kartu (PNG)</span>
+                    </button>
+                    <button type="button" onclick="exportCsv()" class="flex-1 py-2 px-4 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-cyan-500/30 text-cyan-300 font-mono text-[11px] uppercase tracking-wider transition flex items-center justify-center gap-2">
+                        <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0"></i>
+                        <span data-i18n="btn_export_csv">Export CSV</span>
+                    </button>
                 </div>
             </div>
 
@@ -617,6 +669,9 @@
                             <i data-lucide="upload" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i> <span data-i18n="btn_import">Obnovit JSON</span>
                         </button>
                     </div>
+                    <button type="button" onclick="exportCsv()" class="w-full bg-slate-900/90 hover:bg-slate-800 border border-cyan-500/30 text-cyan-300 font-mono text-[11px] uppercase tracking-wider py-2 px-3 rounded-lg transition flex items-center justify-center gap-1.5">
+                        <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-cyan-400 shrink-0"></i> <span data-i18n="btn_export_csv">Exportovat zápasy (CSV)</span>
+                    </button>
                     <input type="file" id="backup-import" accept=".json,application/json" class="hidden">
                 </div>
             </form>
@@ -674,7 +729,7 @@
             <div class="space-y-2">
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-400/40 text-emerald-300 text-[11px] font-mono uppercase tracking-widest">
                     <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                    TACTICAL TELEMETRY SYSTEM // v4.0
+                    TACTICAL TELEMETRY SYSTEM // v4.1
                 </div>
                 <h1 class="font-display font-black text-3xl sm:text-5xl tracking-wider text-white">
                     PITCH<span class="text-cyan-400 neon-text-cyan">PULSE</span>
@@ -687,7 +742,7 @@
             <!-- Hlavní a sekundární tlačítko -->
             <div class="max-w-xs mx-auto space-y-3 pt-2">
                 <button type="button" onclick="enterAppFromWelcome()" class="w-full py-4 px-6 rounded-xl bg-gradient-to-r from-cyan-500/25 via-emerald-500/25 to-cyan-500/25 hover:from-cyan-500/40 hover:to-emerald-500/40 border-2 border-emerald-400 text-white font-display text-sm sm:text-base font-bold uppercase tracking-widest transition shadow-[0_0_30px_rgba(0,255,136,0.3)] flex items-center justify-center gap-2.5 group">
-                    <i data-lucide="play" class="w-5 h-5 text-emerald-400 fill-emerald-400/30 group-hover:translate-x-0.5 transition-transform"></i>
+                    <i data-lucide="play" class="w-5 h-5 text-emerald-400 fill-emerald-400/30 rtl-flip transition-transform"></i>
                     <span data-i18n="btn_enter_pitch">Vstoupit na hřiště</span>
                 </button>
 
@@ -732,7 +787,7 @@
 
             <!-- Záložka 1: O aplikaci -->
             <div id="tutorial-view-about" class="space-y-4">
-                <div class="p-4 rounded-lg bg-slate-950/80 border-l-2 border-l-cyan-400 border border-cyan-500/20">
+                <div class="p-4 rounded-lg bg-slate-950/80 border-s-2 border-s-cyan-400 border border-cyan-500/20">
                     <div data-i18n="about_what_title" class="text-xs font-mono font-bold text-cyan-400 uppercase mb-1">CO JE PITCHPULSE?</div>
                     <p data-i18n="about_what_desc" class="text-xs sm:text-sm text-slate-200 leading-relaxed">
                         <strong>PitchPulse</strong> je osobní fotbalový deník a taktický analytik navržený pro hráče všech úrovní – od okresního přeboru až po profesionální ligu. Pomáhá ti systematicky odstraňovat chyby typické přímo pro tvůj post na hřišti.
@@ -769,7 +824,7 @@
                 <div class="pt-2 flex flex-col sm:flex-row gap-2.5">
                     <button type="button" onclick="switchTutorialView('steps')" class="flex-1 py-2.5 px-4 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400 text-cyan-200 font-display text-xs font-bold uppercase tracking-wider transition flex items-center justify-center gap-2">
                         <span data-i18n="btn_start_tut">Spustit tutoriál</span>
-                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        <i data-lucide="arrow-right" class="w-4 h-4 rtl-flip"></i>
                     </button>
                     <button type="button" onclick="startFromTutorial()" data-i18n="btn_enter_pitch" class="flex-1 py-2.5 px-4 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400 text-emerald-200 font-display text-xs font-bold uppercase tracking-wider transition">
                         Vstoupit na hřiště
@@ -799,7 +854,7 @@
     </div>
 
     <!-- Futuristická Toast notifikace -->
-    <div id="toast" class="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 left-4 sm:left-auto sm:max-w-md bg-slate-950/95 border border-emerald-400/70 text-emerald-300 px-4 py-3 rounded-lg shadow-[0_0_25px_rgba(0,255,136,0.25)] transform translate-y-24 opacity-0 transition-all duration-300 z-50 flex items-center gap-2.5 text-xs font-mono uppercase tracking-wider">
+    <div id="toast" class="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] inset-x-4 sm:start-auto sm:end-4 sm:max-w-md bg-slate-950/95 border border-emerald-400/70 text-emerald-300 px-4 py-3 rounded-lg shadow-[0_0_25px_rgba(0,255,136,0.25)] transform translate-y-24 opacity-0 transition-all duration-300 z-50 flex items-center gap-2.5 text-xs font-mono uppercase tracking-wider">
         <i data-lucide="terminal" class="w-4 h-4 text-emerald-400 shrink-0"></i>
         <span id="toast-message" class="break-words">OK</span>
     </div>
@@ -832,8 +887,8 @@
                 about_f4_t: "Demo sezóna",
                 about_f4_d: "Jedním kliknutím si můžeš nahrát kompletní půlsezónu útočníka a vyzkoušet všechny grafy.",
                 btn_start_tut: "Spustit tutoriál",
-                tut_prev: "← Předchozí",
-                tut_next: "Další krok →",
+                tut_prev: "Předchozí",
+                tut_next: "Další krok",
                 tut_finish: "Vstoupit na hřiště ✓",
                 tut_step_label: "KROK",
                 btn_install: "Instalovat",
@@ -844,8 +899,13 @@
                 nav_gym: "Bio-Fitko",
                 nav_matches: "Zápasy",
                 stat_mga: "Zápasy / G / A",
-                stat_gk_mga: "Zápasy / ČK / OG",
+                stat_gk_mga: "Zápasy / ČS / ObG",
                 stat_def_mga: "Zápasy / Minuty",
+                form_title: "Forma & Trend Ratingu (10 zápasů)",
+                btn_share_card: "Sdílet Kartu (PNG)",
+                btn_export_csv: "Export CSV",
+                toast_csv_ok: "CSV TABULKA STAŽENA",
+                toast_share_ok: "KARTA HRÁČE VYGENEROVÁNA",
                 card_trainings: "Tréninky (Post/Celk.)",
                 card_gym: "Fyzická Data",
                 card_level: "Soutěž / Úroveň",
@@ -995,8 +1055,8 @@
                 about_f4_t: "Demo Season",
                 about_f4_d: "Load a full half-season striker dataset with one click to test all analytics and charts.",
                 btn_start_tut: "Start Tutorial",
-                tut_prev: "← Previous",
-                tut_next: "Next Step →",
+                tut_prev: "Previous",
+                tut_next: "Next Step",
                 tut_finish: "Enter the Pitch ✓",
                 tut_step_label: "STEP",
                 btn_install: "Install",
@@ -1009,6 +1069,11 @@
                 stat_mga: "Matches / G / A",
                 stat_gk_mga: "Matches / CS / GC",
                 stat_def_mga: "Matches / Minutes",
+                form_title: "Form & Rating Trend (10 matches)",
+                btn_share_card: "Share Card (PNG)",
+                btn_export_csv: "Export CSV",
+                toast_csv_ok: "CSV FILE DOWNLOADED",
+                toast_share_ok: "PLAYER CARD GENERATED",
                 card_trainings: "Trainings (Pos/Tot)",
                 card_gym: "Physical Logs",
                 card_level: "League / Level",
@@ -1158,8 +1223,8 @@
                 about_f4_t: "Demo sezóna",
                 about_f4_d: "Jedným kliknutím si môžeš nahrať kompletnú polsezónu útočníka a vyskúšať všetky grafy.",
                 btn_start_tut: "Spustiť tutoriál",
-                tut_prev: "← Predchádzajúci",
-                tut_next: "Ďalší krok →",
+                tut_prev: "Predchádzajúci",
+                tut_next: "Ďalší krok",
                 tut_finish: "Vstúpiť na ihrisko ✓",
                 tut_step_label: "KROK",
                 btn_install: "Inštalovať",
@@ -1170,8 +1235,13 @@
                 nav_gym: "Bio-Fitko",
                 nav_matches: "Zápasy",
                 stat_mga: "Zápasy / G / A",
-                stat_gk_mga: "Zápasy / ČK / IG",
+                stat_gk_mga: "Zápasy / ČS / IG",
                 stat_def_mga: "Zápasy / Minúty",
+                form_title: "Forma & Trend Ratingu (10 zápasov)",
+                btn_share_card: "Zdieľať Kartu (PNG)",
+                btn_export_csv: "Export CSV",
+                toast_csv_ok: "CSV TABUĽKA STIAHNUTÁ",
+                toast_share_ok: "KARTA HRÁČA VYGENEROVANÁ",
                 card_trainings: "Tréningy (Post/Celk.)",
                 card_gym: "Fyzické Dáta",
                 card_level: "Súťaž / Úroveň",
@@ -1235,7 +1305,7 @@
                 lbl_prof_foot: "Dominantná Noha",
                 btn_activate_prof: "Aktivovať Profil",
                 btn_export: "Stiahnuť JSON",
-                btn_import: "Obnovit JSON",
+                btn_import: "Obnoviť JSON",
                 btn_backup_first: "Najprv stiahnuť zálohu (JSON)",
                 btn_cancel: "Zrušiť",
                 btn_confirm: "Potvrdiť",
@@ -1321,8 +1391,8 @@
                 about_f4_t: "Демо сезон",
                 about_f4_d: "Зареди пълен полусезон на нападател с един клик, за да тестваш всички графики.",
                 btn_start_tut: "Стартирай урока",
-                tut_prev: "← Предишна",
-                tut_next: "Следваща стъпка →",
+                tut_prev: "Предишна",
+                tut_next: "Следваща стъпка",
                 tut_finish: "Излез на терена ✓",
                 tut_step_label: "СТЪПКА",
                 btn_install: "Инсталирай",
@@ -1335,6 +1405,11 @@
                 stat_mga: "Мачове / Г / А",
                 stat_gk_mga: "Мачове / СМ / ДГ",
                 stat_def_mga: "Мачове / Минути",
+                form_title: "Форма & Тренд на Рейтинга (10 мача)",
+                btn_share_card: "Сподели Карта (PNG)",
+                btn_export_csv: "Експорт CSV",
+                toast_csv_ok: "CSV ФАЙЛЪТ Е ИЗТЕГЛЕН",
+                toast_share_ok: "КАРТАТА НА ИГРАЧА Е ГЕНЕРИРАНА",
                 card_trainings: "Тренировки (Поз/Общо)",
                 card_gym: "Физически Данни",
                 card_level: "Лига / Ниво",
@@ -1484,8 +1559,8 @@
                 about_f4_t: "موسم تجريبي",
                 about_f4_d: "قم بتحميل بيانات نصف موسم كامل لمهاجم بنقرة واحدة لتجربة جميع التحليلات والرسوم البيانية.",
                 btn_start_tut: "ابدأ الشرح",
-                tut_prev: "السابق ←",
-                tut_next: "→ الخطوة التالية",
+                tut_prev: "السابق",
+                tut_next: "الخطوة التالية",
                 tut_finish: "ادخل إلى الملعب ✓",
                 tut_step_label: "خطوة",
                 btn_install: "تثبيت",
@@ -1498,6 +1573,11 @@
                 stat_mga: "مباريات / أهداف / تمريرات",
                 stat_gk_mga: "مباريات / شباك نظيفة / مستقبلة",
                 stat_def_mga: "مباريات / دقائق",
+                form_title: "المستوى ومخطط التقييم (10 مباريات)",
+                btn_share_card: "مشاركة البطاقة (PNG)",
+                btn_export_csv: "تصدير CSV",
+                toast_csv_ok: "تم تحميل ملف CSV",
+                toast_share_ok: "تم إنشاء بطاقة اللاعب",
                 card_trainings: "التدريبات (المركز/الكل)",
                 card_gym: "السجلات البدنية",
                 card_level: "الدوري / المستوى",
@@ -3143,146 +3223,151 @@
             showToast(t('toast_export'));
         }
 
-        document.getElementById('backup-import').addEventListener('change', async function(e) {
-            const input = e.target;
-            const file = input.files[0];
-            input.value = '';
-            if (!file) return;
+        function exportCsv() {
+            const header = ['Type', 'Date', 'Title', 'Position', 'Minutes', 'Goals_CS', 'Assists_GC', 'Rating', 'Notes'];
+            const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+            const rows = [
+                ...appState.matches.map(m => ['MATCH', m.date, m.opponent, m.positionAtTime || '', m.minutes, m.goals, m.assists, m.rating, m.notes]),
+                ...appState.trainings.map(tr => ['TRAINING', tr.date, tr.type, tr.positionAtTime || '', '', '', tr.mistakes.join('; '), tr.rating, tr.notes]),
+                ...appState.gymLogs.map(g => ['GYM', g.date, `${g.exercise} (${g.value})`, g.category, '', '', g.sets, '', g.notes])
+            ].sort((a, b) => String(b[1]).localeCompare(String(a[1])));
 
+            const csvContent = '\uFEFF' + [header, ...rows].map(r => r.map(esc).join(',')).join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `pitchpulse_data_${getLocalDate()}.csv`;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+            showToast(t('toast_csv_ok'));
+        }
+
+        function renderFormAndSparkline(scopedMatches) {
+            const dotsEl = document.getElementById('form-dots-container');
+            const sparkEl = document.getElementById('rating-sparkline-container');
+            if (!dotsEl || !sparkEl) return;
+
+            const last5 = scopedMatches.slice(0, 5).reverse();
+            dotsEl.innerHTML = last5.map(m => {
+                const color = m.rating >= 8
+                    ? 'bg-emerald-400 text-slate-950 shadow-[0_0_8px_#00ff88]'
+                    : m.rating >= 6
+                    ? 'bg-amber-400 text-slate-950'
+                    : 'bg-rose-500 text-white';
+                return `<span title="${escapeHTML(m.opponent)} (${m.rating}/10)" class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-mono font-bold ${color}">${m.rating}</span>`;
+            }).join('');
+
+            const last10 = scopedMatches.slice(0, 10).reverse();
+            if (last10.length < 2) {
+                sparkEl.innerHTML = `<span class="text-[11px] font-mono text-slate-500">${escapeHTML(t('empty_match'))}</span>`;
+                return;
+            }
+
+            const w = 320;
+            const h = 44;
+            const pad = 6;
+            const stepX = (w - pad * 2) / (last10.length - 1);
+            const points = last10.map((m, i) => {
+                const x = pad + i * stepX;
+                const y = h - pad - ((Math.max(1, Math.min(10, m.rating)) - 1) / 9) * (h - pad * 2);
+                return { x, y, r: m.rating };
+            });
+            const poly = points.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+            const circles = points.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="2.8" fill="#00ff88" stroke="#030712" stroke-width="1"/>`).join('');
+
+            sparkEl.innerHTML = `
+                <svg viewBox="0 0 ${w} ${h}" class="w-full h-full overflow-visible" preserveAspectRatio="none">
+                    <line x1="0" y1="${h / 2}" x2="${w}" y2="${h / 2}" stroke="rgba(0,243,255,0.15)" stroke-dasharray="4 4"/>
+                    <polyline fill="none" stroke="#00f3ff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${poly}"/>
+                    ${circles}
+                </svg>
+            `;
+        }
+
+        function sharePlayerCardPng() {
+            if (!appState.profile) return;
             try {
-                if (file.size > 5 * 1024 * 1024) {
-                    throw new Error('File too large');
-                }
-                const rawText = await file.text();
-                const parsed = JSON.parse(rawText);
+                const pos = appState.profile.position;
+                const scoped = appState.matches.filter(m => m.positionAtTime === pos);
+                const matchesCount = scoped.length;
+                const mins = scoped.reduce((s, m) => s + m.minutes, 0);
+                const g = scoped.reduce((s, m) => s + m.goals, 0);
+                const a = scoped.reduce((s, m) => s + m.assists, 0);
+                const avgR = matchesCount > 0 ? (scoped.reduce((s, m) => s + m.rating, 0) / matchesCount).toFixed(1) : '-';
 
-                if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-                    throw new Error('Invalid JSON format');
-                }
+                const c = document.createElement('canvas');
+                c.width = 900;
+                c.height = 500;
+                const ctx = c.getContext('2d');
 
-                const restoredProfile = normalizeProfile(parsed.profile);
-                if (!restoredProfile) {
-                    throw new Error('Missing valid profile');
-                }
+                ctx.fillStyle = '#030712';
+                ctx.fillRect(0, 0, c.width, c.height);
 
-                const restoredState = {
-                    profile: restoredProfile,
-                    trainings: sortChronologically(normalizeList(parsed.trainings, normalizeTraining)),
-                    gymLogs: sortChronologically(normalizeList(parsed.gymLogs, normalizeGym)),
-                    matches: sortChronologically(normalizeList(parsed.matches, normalizeMatch))
-                };
+                const grad = ctx.createLinearGradient(0, 0, c.width, c.height);
+                grad.addColorStop(0, 'rgba(0,243,255,0.16)');
+                grad.addColorStop(1, 'rgba(0,255,136,0.08)');
+                ctx.fillStyle = grad;
+                ctx.fillRect(24, 24, c.width - 48, c.height - 48);
 
-                const confirmMsg = t('dlg_restore_body')
-                    .replace('{name}', restoredProfile.name)
-                    .replace('{tr}', restoredState.trainings.length)
-                    .replace('{m}', restoredState.matches.length);
+                ctx.strokeStyle = '#00f3ff';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(24, 24, c.width - 48, c.height - 48);
 
-                showConfirmDialog(
-                    t('dlg_restore_title'),
-                    confirmMsg,
-                    () => {
-                        if (commitChange(() => {
-                            appState = restoredState;
-                            paginationLimits.trainings = PAGE_SIZE;
-                            paginationLimits.gymLogs = PAGE_SIZE;
-                            paginationLimits.matches = PAGE_SIZE;
-                        })) {
-                            closeProfileModal();
-                            switchTab('dashboard');
-                            showToast(t('toast_restore_ok'));
-                        }
-                    },
-                    true
-                );
-            } catch (err) {
-                console.error('Import failed:', err);
-                showToast(t('toast_restore_err'));
-            }
-        });
+                ctx.fillStyle = '#00ff88';
+                ctx.font = 'bold 24px monospace';
+                ctx.fillText('PITCHPULSE // TACTICAL HUD v4.1', 60, 82);
 
-        function escapeHTML(v) {
-            return String(v ?? '').replace(/[&<>'"]/g, c => ({
-                '&': '&amp;',
-                '<': '&lt;',
-                '>': '&gt;',
-                "'": '&#39;',
-                '"': '&quot;'
-            }[c]));
-        }
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 52px sans-serif';
+                ctx.fillText(appState.profile.name.toUpperCase(), 60, 155);
 
-        function trainingsPhrase(n) {
-            if (currentLang === 'en') return n === 1 ? 'the last training' : `the last ${n} trainings`;
-            if (currentLang === 'sk') return n === 1 ? 'poslednom tréningu' : `posledných ${n} tréningoch`;
-            if (currentLang === 'bg') return n === 1 ? 'последната тренировка' : `последните ${n} тренировки`;
-            if (currentLang === 'ar') return n === 1 ? 'آخر تدريب' : `آخر ${n} تدريبات`;
-            return n === 1 ? 'posledním tréninku' : `posledních ${n} trénincích`;
-        }
+                ctx.fillStyle = '#67e8f9';
+                ctx.font = 'bold 26px monospace';
+                ctx.fillText(`${getPosName(pos)}  •  ${getLevelShort(appState.profile.level)}`, 60, 200);
 
-        window.addEventListener('storage', e => {
-            if (e.key === STORAGE_KEY) {
-                loadData();
-                renderAll();
-            }
-        });
+                const stats = pos === 'GK'
+                    ? [['MATCHES', String(matchesCount)], ['MINUTES', `${mins}'`], ['CLEAN SHEETS', String(g)], ['AVG RATING', `${avgR}/10`]]
+                    : [['MATCHES', String(matchesCount)], ['GOALS', String(g)], ['ASSISTS', String(a)], ['AVG RATING', `${avgR}/10`]];
 
-        document.addEventListener('keydown', e => {
-            if (e.key === 'Escape') {
-                const tutorialModal = document.getElementById('tutorial-modal');
-                if (tutorialModal && !tutorialModal.classList.contains('hidden')) {
-                    closeTutorialModal();
-                    return;
-                }
-                const confirmModal = document.getElementById('confirm-modal');
-                if (!confirmModal.classList.contains('hidden')) {
-                    document.getElementById('confirm-cancel-btn').click();
-                    return;
-                }
-                const profileModal = document.getElementById('profile-modal');
-                if (!profileModal.classList.contains('hidden') && appState.profile) {
-                    closeProfileModal();
-                }
-            }
-        });
+                stats.forEach(([label, val], idx) => {
+                    const x = 60 + idx * 195;
+                    ctx.fillStyle = 'rgba(9,15,29,0.9)';
+                    ctx.fillRect(x, 255, 175, 130);
+                    ctx.strokeStyle = 'rgba(0,243,255,0.4)';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(x, 255, 175, 130);
 
-        function showConfirmDialog(title, text, onConfirm, showBackupOption = false) {
-            const modal = document.getElementById('confirm-modal');
-            document.getElementById('confirm-title').innerText = title;
-            document.getElementById('confirm-text').innerText = text;
-            const extraBox = document.getElementById('confirm-extra-actions');
-            if (extraBox) {
-                if (showBackupOption) extraBox.classList.remove('hidden');
-                else extraBox.classList.add('hidden');
-            }
-            modal.classList.remove('hidden');
-            icons();
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = 'bold 16px monospace';
+                    ctx.fillText(label, x + 16, 295);
 
-            const okBtn = document.getElementById('confirm-ok-btn');
-            const cancelBtn = document.getElementById('confirm-cancel-btn');
+                    ctx.fillStyle = idx === 3 ? '#00ff88' : '#ffffff';
+                    ctx.font = 'bold 40px sans-serif';
+                    ctx.fillText(val, x + 16, 355);
+                });
 
-            const cleanup = () => {
-                modal.classList.add('hidden');
-                if (extraBox) extraBox.classList.add('hidden');
-                okBtn.onclick = null;
-                cancelBtn.onclick = null;
-            };
+                ctx.fillStyle = '#64748b';
+                ctx.font = '18px monospace';
+                ctx.fillText(`GENERATED ${getLocalDate()}  //  100% LOCAL & PRIVATE`, 60, 442);
 
-            cancelBtn.onclick = cleanup;
-            okBtn.onclick = () => {
-                cleanup();
-                onConfirm();
-            };
-        }
-
-        // ==========================================
-        // UVÍTACÍ OBRAZOVKA A INTERAKTIVNÍ TUTORIÁL
-        // ==========================================
-        let currentTutStep = 0;
-
-        function openWelcomeScreen() {
-            const welcome = document.getElementById('welcome-screen');
-            if (welcome) {
-                welcome.classList.remove('hidden');
-                icons();
+                c.toBlob(async (blob) => {
+                    if (!blob) return;
+                    const file = new File([blob], `pitchpulse_${pos}_${getLocalDate()}.png`, { type: 'image/png' });
+                    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                        try {
+                            await navigator.share({ files: [file], title: 'PitchPulse Card' });
+                            return;
+                        } catch (e) {}
+                    }
+                    const link = document.createElement('a');
+                    link.href = URL.createObjectURL(blob);
+                    link.download = file.name;
+                    link.click();
+                    setTimeout(() => URL.revokeObjectURL(link.href), 1500);
+                    showToast(t('toast_share_ok'));
+                }, 'image/png');
+            } catch (e) {
+                console.error(e);
             }
         }
 
@@ -3408,47 +3493,47 @@
                     foot: "Pravá"
                 },
                 trainings: [
-                    { id: 1715000115, date: "2025-05-14", type: "Zakončení & Střelba", rating: 9, positionAtTime: "ST", levelAtTime: "profi", mistakes: ["Neproměňování vyložených šancí / zbrklost v zakončení"], notes: "Nácvik zakončení z prvního doteku po centrech z křídel. 14 z 18 střel na bránu." },
-                    { id: 1715000114, date: "2025-05-11", type: "Taktika & Herní cvičení", rating: 8, positionAtTime: "ST", levelAtTime: "profi", mistakes: ["Časté chycení v ofsajdu"], notes: "Hra proti vysoké obranné linii. Náběhy do oblouku." },
-                    { id: 1715000113, date: "2025-05-08", type: "Týmový trénink", rating: 8, positionAtTime: "ST", levelAtTime: "profi", mistakes: ["Ztráta míče zády k bráně (neudržení míče)"], notes: "Souboje se stopery v malém prostoru, sklepávání pod tlakem." },
-                    { id: 1715000112, date: "2025-05-05", type: "Individuální technika", rating: 9, positionAtTime: "ST", levelAtTime: "profi", mistakes: [], notes: "Čisté provedení prvního doteku do směru a vysoká přesnost přihrávek pod tlakem." },
-                    { id: 1715000111, date: "2025-05-01", type: "Zakončení & Střelba", rating: 7, positionAtTime: "ST", levelAtTime: "profi", mistakes: ["Neproměňování vyložených šancí / zbrklost v zakončení", "Špatný pohyb ve vápně při centrech (běh na stejné místo)"], notes: "Dvojitý pohyb ve vápně (přední tyč -> odskok na zadní)." },
-                    { id: 1715000110, date: "2025-04-28", type: "Rychlost & Obratnost", rating: 8, positionAtTime: "ST", levelAtTime: "profi", mistakes: [], notes: "Starty na prvních 10 metrů a změny směru." },
-                    { id: 1715000109, date: "2025-04-24", type: "Týmový trénink", rating: 7, positionAtTime: "ST", levelAtTime: "profi", mistakes: ["Malá aktivita při presingu rozehrávky soupeře"], notes: "Zavírání přihrávkové linie na soupeřova CDM při presingu." },
-                    { id: 1715000108, date: "2025-04-20", type: "Taktika & Herní cvičení", rating: 8, positionAtTime: "ST", levelAtTime: "profi", mistakes: ["Časté chycení v ofsajdu"], notes: "Spolupráce s křídly při rychlém přechodu do útoku." },
-                    { id: 1715000107, date: "2025-04-16", type: "Zakončení & Střelba", rating: 9, positionAtTime: "ST", levelAtTime: "profi", mistakes: [], notes: "Vysoká efektivita střelby ze střední vzdálenosti." },
-                    { id: 1715000106, date: "2025-04-12", type: "Týmový trénink", rating: 6, positionAtTime: "ST", levelAtTime: "profi", mistakes: ["Ztráta míče zády k bráně (neudržení míče)", "Neproměňování vyložených šancí / zbrklost v zakončení"], notes: "Únava po anglickém týdnu, horší stabilita v osobních soubojích." },
-                    { id: 1715000105, date: "2025-04-08", type: "Individuální technika", rating: 8, positionAtTime: "ST", levelAtTime: "profi", mistakes: [], notes: "Narážečky na jeden dotek na hranici vápna." },
-                    { id: 1715000104, date: "2025-04-04", type: "Týmový trénink", rating: 8, positionAtTime: "ST", levelAtTime: "profi", mistakes: ["Špatný pohyb ve vápně při centrech (běh na stejné místo)"], notes: "Náběhy na zadní tyč při centrech z pravé strany." },
-                    { id: 1715000103, date: "2025-03-30", type: "Rychlost & Obratnost", rating: 9, positionAtTime: "ST", levelAtTime: "profi", mistakes: [], notes: "Výbušné sprinty do volného prostoru." },
-                    { id: 1715000102, date: "2025-03-26", type: "Taktika & Herní cvičení", rating: 7, positionAtTime: "ST", levelAtTime: "profi", mistakes: ["Časté chycení v ofsajdu"], notes: "Hlídání ofsajdové linie při standardkách." },
-                    { id: 1715000101, date: "2025-03-21", type: "Zakončení & Střelba", rating: 8, positionAtTime: "ST", levelAtTime: "profi", mistakes: ["Neproměňování vyložených šancí / zbrklost v zakončení"], notes: "Zakončení z voleje po odražených míčích." }
+                    { id: 1715000115, date: "2026-05-14", type: "Zakončení & Střelba", rating: 9, positionAtTime: "ST", levelAtTime: "profi", mistakes: ["Neproměňování vyložených šancí / zbrklost v zakončení"], notes: "Nácvik zakončení z prvního doteku po centrech z křídel. 14 z 18 střel na bránu." },
+                    { id: 1715000114, date: "2026-05-11", type: "Taktika & Herní cvičení", rating: 8, positionAtTime: "ST", levelAtTime: "profi", mistakes: ["Časté chycení v ofsajdu"], notes: "Hra proti vysoké obranné linii. Náběhy do oblouku." },
+                    { id: 1715000113, date: "2026-05-08", type: "Týmový trénink", rating: 8, positionAtTime: "ST", levelAtTime: "profi", mistakes: ["Ztráta míče zády k bráně (neudržení míče)"], notes: "Souboje se stopery v malém prostoru, sklepávání pod tlakem." },
+                    { id: 1715000112, date: "2026-05-05", type: "Individuální technika", rating: 9, positionAtTime: "ST", levelAtTime: "profi", mistakes: [], notes: "Čisté provedení prvního doteku do směru a vysoká přesnost přihrávek pod tlakem." },
+                    { id: 1715000111, date: "2026-05-01", type: "Zakončení & Střelba", rating: 7, positionAtTime: "ST", levelAtTime: "profi", mistakes: ["Neproměňování vyložených šancí / zbrklost v zakončení", "Špatný pohyb ve vápně při centrech (běh na stejné místo)"], notes: "Dvojitý pohyb ve vápně (přední tyč -> odskok na zadní)." },
+                    { id: 1715000110, date: "2026-04-28", type: "Rychlost & Obratnost", rating: 8, positionAtTime: "ST", levelAtTime: "profi", mistakes: [], notes: "Starty na prvních 10 metrů a změny směru." },
+                    { id: 1715000109, date: "2026-04-24", type: "Týmový trénink", rating: 7, positionAtTime: "ST", levelAtTime: "profi", mistakes: ["Malá aktivita při presingu rozehrávky soupeře"], notes: "Zavírání přihrávkové linie na soupeřova CDM při presingu." },
+                    { id: 1715000108, date: "2026-04-20", type: "Taktika & Herní cvičení", rating: 8, positionAtTime: "ST", levelAtTime: "profi", mistakes: ["Časté chycení v ofsajdu"], notes: "Spolupráce s křídly při rychlém přechodu do útoku." },
+                    { id: 1715000107, date: "2026-04-16", type: "Zakončení & Střelba", rating: 9, positionAtTime: "ST", levelAtTime: "profi", mistakes: [], notes: "Vysoká efektivita střelby ze střední vzdálenosti." },
+                    { id: 1715000106, date: "2026-04-12", type: "Týmový trénink", rating: 6, positionAtTime: "ST", levelAtTime: "profi", mistakes: ["Ztráta míče zády k bráně (neudržení míče)", "Neproměňování vyložených šancí / zbrklost v zakončení"], notes: "Únava po anglickém týdnu, horší stabilita v osobních soubojích." },
+                    { id: 1715000105, date: "2026-04-08", type: "Individuální technika", rating: 8, positionAtTime: "ST", levelAtTime: "profi", mistakes: [], notes: "Narážečky na jeden dotek na hranici vápna." },
+                    { id: 1715000104, date: "2026-04-04", type: "Týmový trénink", rating: 8, positionAtTime: "ST", levelAtTime: "profi", mistakes: ["Špatný pohyb ve vápně při centrech (běh na stejné místo)"], notes: "Náběhy na zadní tyč při centrech z pravé strany." },
+                    { id: 1715000103, date: "2026-03-30", type: "Rychlost & Obratnost", rating: 9, positionAtTime: "ST", levelAtTime: "profi", mistakes: [], notes: "Výbušné sprinty do volného prostoru." },
+                    { id: 1715000102, date: "2026-03-26", type: "Taktika & Herní cvičení", rating: 7, positionAtTime: "ST", levelAtTime: "profi", mistakes: ["Časté chycení v ofsajdu"], notes: "Hlídání ofsajdové linie při standardkách." },
+                    { id: 1715000101, date: "2026-03-21", type: "Zakončení & Střelba", rating: 8, positionAtTime: "ST", levelAtTime: "profi", mistakes: ["Neproměňování vyložených šancí / zbrklost v zakončení"], notes: "Zakončení z voleje po odražených míčích." }
                 ],
                 gymLogs: [
-                    { id: 1715000210, date: "2025-05-12", category: "Síla (Nohy / Core)", exercise: "Trap Bar Deadlift", value: "155 kg", sets: "4×4", notes: "Maximální výbušnost v koncentrické fázi." },
-                    { id: 1715000209, date: "2025-05-09", category: "Rychlost & Sprinty", exercise: "Sprint 20m (RSA test)", value: "2.89 s", sets: "6×20m", notes: "Minimální pokles rychlosti v posledních sériích." },
-                    { id: 1715000208, date: "2025-05-04", category: "Výbušnost & Plyometrie", exercise: "Countermovement Jump (CMJ)", value: "48 cm", sets: "3×5", notes: "Příprava na hlavičkové souboje." },
-                    { id: 1715000207, date: "2025-04-29", category: "Síla (Nohy / Core)", exercise: "Bulgarian Split Squat", value: "65 kg", sets: "3×6", notes: "Stabilita kotníků a kolen." },
-                    { id: 1715000206, date: "2025-04-23", category: "Síla (Horní polovina)", exercise: "Bench Press", value: "95 kg", sets: "4×5", notes: "Síla pro odtlačení stopera při krytí míče." },
-                    { id: 1715000205, date: "2025-04-18", category: "Vytrvalost & Běh", exercise: "Yo-Yo Intermittent Recovery", value: "Level 20.4", sets: "1×", notes: "Výborná regenerace mezi opakovanými náběhy." },
-                    { id: 1715000204, date: "2025-04-11", category: "Síla (Nohy / Core)", exercise: "Nordic Hamstring Curls", value: "BW + 10 kg", sets: "3×5", notes: "Prevence zranění hamstringů při sprintu." },
-                    { id: 1715000203, date: "2025-04-03", category: "Výbušnost & Plyometrie", exercise: "Box Jump", value: "95 cm", sets: "4×4", notes: "Rychlý odraz z kotníků." },
-                    { id: 1715000202, date: "2025-03-27", category: "Rychlost & Sprinty", exercise: "Sprint 30m", value: "3.78 s", sets: "5×30m", notes: "Maximální rychlost v náběhu za obranu." },
-                    { id: 1715000201, date: "2025-03-19", category: "Síla (Nohy / Core)", exercise: "Back Squat", value: "140 kg", sets: "4×5", notes: "Základní silový blok." }
+                    { id: 1715000210, date: "2026-05-12", category: "Síla (Nohy / Core)", exercise: "Trap Bar Deadlift", value: "155 kg", sets: "4×4", notes: "Maximální výbušnost v koncentrické fázi." },
+                    { id: 1715000209, date: "2026-05-09", category: "Rychlost & Sprinty", exercise: "Sprint 20m (RSA test)", value: "2.89 s", sets: "6×20m", notes: "Minimální pokles rychlosti v posledních sériích." },
+                    { id: 1715000208, date: "2026-05-04", category: "Výbušnost & Plyometrie", exercise: "Countermovement Jump (CMJ)", value: "48 cm", sets: "3×5", notes: "Příprava na hlavičkové souboje." },
+                    { id: 1715000207, date: "2026-04-29", category: "Síla (Nohy / Core)", exercise: "Bulgarian Split Squat", value: "65 kg", sets: "3×6", notes: "Stabilita kotníků a kolen." },
+                    { id: 1715000206, date: "2026-04-23", category: "Síla (Horní polovina)", exercise: "Bench Press", value: "95 kg", sets: "4×5", notes: "Síla pro odtlačení stopera při krytí míče." },
+                    { id: 1715000205, date: "2026-04-18", category: "Vytrvalost & Běh", exercise: "Yo-Yo Intermittent Recovery", value: "Level 20.4", sets: "1×", notes: "Výborná regenerace mezi opakovanými náběhy." },
+                    { id: 1715000204, date: "2026-04-11", category: "Síla (Nohy / Core)", exercise: "Nordic Hamstring Curls", value: "BW + 10 kg", sets: "3×5", notes: "Prevence zranění hamstringů při sprintu." },
+                    { id: 1715000203, date: "2026-04-03", category: "Výbušnost & Plyometrie", exercise: "Box Jump", value: "95 cm", sets: "4×4", notes: "Rychlý odraz z kotníků." },
+                    { id: 1715000202, date: "2026-03-27", category: "Rychlost & Sprinty", exercise: "Sprint 30m", value: "3.78 s", sets: "5×30m", notes: "Maximální rychlost v náběhu za obranu." },
+                    { id: 1715000201, date: "2026-03-19", category: "Síla (Nohy / Core)", exercise: "Back Squat", value: "140 kg", sets: "4×5", notes: "Základní silový blok." }
                 ],
                 matches: [
-                    { id: 1715000312, date: "2025-05-17", opponent: "FK Jablonec (3:1)", minutes: 84, goals: 2, assists: 0, rating: 9.0, positionAtTime: "ST", levelAtTime: "profi", notes: "Dva góly z malého vápna po odskočení od stopera." },
-                    { id: 1715000311, date: "2025-05-10", opponent: "AC Sparta Praha (2:1)", minutes: 78, goals: 1, assists: 1, rating: 8.5, positionAtTime: "ST", levelAtTime: "profi", notes: "Vítězný gól na zadní tyč a asistence po sklepnutí." },
-                    { id: 1715000310, date: "2025-05-03", opponent: "FC Viktoria Plzeň (1:1)", minutes: 90, goals: 0, assists: 1, rating: 7.5, positionAtTime: "ST", levelAtTime: "profi", notes: "Těžké souboje, 1 vyložená šance zakončena nad." },
-                    { id: 1715000309, date: "2025-04-26", opponent: "FC Baník Ostrava (2:0)", minutes: 72, goals: 1, assists: 0, rating: 8.0, positionAtTime: "ST", levelAtTime: "profi", notes: "Proměněný samostatný únik placírkou k tyči." },
-                    { id: 1715000308, date: "2025-04-19", opponent: "FC Slovan Liberec (2:2)", minutes: 90, goals: 1, assists: 1, rating: 8.5, positionAtTime: "ST", levelAtTime: "profi", notes: "Hlavička po rohu a přihrávka pod sebe na druhý gól." },
-                    { id: 1715000307, date: "2025-04-13", opponent: "Bohemians Praha 1905 (1:0)", minutes: 65, goals: 0, assists: 0, rating: 6.5, positionAtTime: "ST", levelAtTime: "profi", notes: "Málo prostoru ve vápně, 2× v ofsajdu." },
-                    { id: 1715000306, date: "2025-04-06", opponent: "SK Sigma Olomouc (3:0)", minutes: 80, goals: 2, assists: 0, rating: 9.0, positionAtTime: "ST", levelAtTime: "profi", notes: "Výborný presing, jeden gól po zisku míče u vápna." },
-                    { id: 1715000305, date: "2025-03-30", opponent: "1. FC Slovácko (1:0)", minutes: 90, goals: 1, assists: 0, rating: 8.0, positionAtTime: "ST", levelAtTime: "profi", notes: "Rozhodující branka v 79. minutě." },
-                    { id: 1715000304, date: "2025-03-23", opponent: "FK Mladá Boleslav (2:2)", minutes: 75, goals: 0, assists: 2, rating: 8.0, positionAtTime: "ST", levelAtTime: "profi", notes: "Dvakrát uvolnění křídelního hráče do brejku." },
-                    { id: 1715000303, date: "2025-03-16", opponent: "FK Teplice (2:0)", minutes: 88, goals: 1, assists: 0, rating: 7.5, positionAtTime: "ST", levelAtTime: "profi", notes: "Zakončení z prvního doteku po přízemním centru." },
-                    { id: 1715000302, date: "2025-03-09", opponent: "FC Hradec Králové (1:1)", minutes: 60, goals: 0, assists: 0, rating: 6.5, positionAtTime: "ST", levelAtTime: "profi", notes: "Střídán v 60. minutě, náročné souboje se třemi stopery." },
-                    { id: 1715000301, date: "2025-03-02", opponent: "MFK Karviná (4:1)", minutes: 82, goals: 1, assists: 1, rating: 8.5, positionAtTime: "ST", levelAtTime: "profi", notes: "Vysoká aktivita v pokutovém území." }
+                    { id: 1715000312, date: "2026-05-17", opponent: "FK Jablonec (3:1)", minutes: 84, goals: 2, assists: 0, rating: 9.0, positionAtTime: "ST", levelAtTime: "profi", notes: "Dva góly z malého vápna po odskočení od stopera." },
+                    { id: 1715000311, date: "2026-05-10", opponent: "AC Sparta Praha (2:1)", minutes: 78, goals: 1, assists: 1, rating: 8.5, positionAtTime: "ST", levelAtTime: "profi", notes: "Vítězný gól na zadní tyč a asistence po sklepnutí." },
+                    { id: 1715000310, date: "2026-05-03", opponent: "FC Viktoria Plzeň (1:1)", minutes: 90, goals: 0, assists: 1, rating: 7.5, positionAtTime: "ST", levelAtTime: "profi", notes: "Těžké souboje, 1 vyložená šance zakončena nad." },
+                    { id: 1715000309, date: "2026-04-26", opponent: "FC Baník Ostrava (2:0)", minutes: 72, goals: 1, assists: 0, rating: 8.0, positionAtTime: "ST", levelAtTime: "profi", notes: "Proměněný samostatný únik placírkou k tyči." },
+                    { id: 1715000308, date: "2026-04-19", opponent: "FC Slovan Liberec (2:2)", minutes: 90, goals: 1, assists: 1, rating: 8.5, positionAtTime: "ST", levelAtTime: "profi", notes: "Hlavička po rohu a přihrávka pod sebe na druhý gól." },
+                    { id: 1715000307, date: "2026-04-13", opponent: "Bohemians Praha 1905 (1:0)", minutes: 65, goals: 0, assists: 0, rating: 6.5, positionAtTime: "ST", levelAtTime: "profi", notes: "Málo prostoru ve vápně, 2× v ofsajdu." },
+                    { id: 1715000306, date: "2026-04-06", opponent: "SK Sigma Olomouc (3:0)", minutes: 80, goals: 2, assists: 0, rating: 9.0, positionAtTime: "ST", levelAtTime: "profi", notes: "Výborný presing, jeden gól po zisku míče u vápna." },
+                    { id: 1715000305, date: "2026-03-30", opponent: "1. FC Slovácko (1:0)", minutes: 90, goals: 1, assists: 0, rating: 8.0, positionAtTime: "ST", levelAtTime: "profi", notes: "Rozhodující branka v 79. minutě." },
+                    { id: 1715000304, date: "2026-03-23", opponent: "FK Mladá Boleslav (2:2)", minutes: 75, goals: 0, assists: 2, rating: 8.0, positionAtTime: "ST", levelAtTime: "profi", notes: "Dvakrát uvolnění křídelního hráče do brejku." },
+                    { id: 1715000303, date: "2026-03-16", opponent: "FK Teplice (2:0)", minutes: 88, goals: 1, assists: 0, rating: 7.5, positionAtTime: "ST", levelAtTime: "profi", notes: "Zakončení z prvního doteku po přízemním centru." },
+                    { id: 1715000302, date: "2026-03-09", opponent: "FC Hradec Králové (1:1)", minutes: 60, goals: 0, assists: 0, rating: 6.5, positionAtTime: "ST", levelAtTime: "profi", notes: "Střídán v 60. minutě, náročné souboje se třemi stopery." },
+                    { id: 1715000301, date: "2026-03-02", opponent: "MFK Karviná (4:1)", minutes: 82, goals: 1, assists: 1, rating: 8.5, positionAtTime: "ST", levelAtTime: "profi", notes: "Vysoká aktivita v pokutovém území." }
                 ]
             };
 
@@ -3679,6 +3764,10 @@
             const assists = num('m-assists');
 
             const limits = { minutes: 130, goals: pos === 'GK' ? 1 : 20, assists: 20 };
+            if (pos === 'GK' && goals > 1) {
+                showToast(t('toast_m_gk_cs'));
+                return;
+            }
             if (
                 !Number.isInteger(minutes) || !Number.isInteger(goals) || !Number.isInteger(assists) ||
                 minutes < 0 || minutes > limits.minutes ||
@@ -3690,10 +3779,6 @@
             }
             if (minutes === 0 && (goals > 0 || assists > 0)) {
                 showToast(t('toast_m_zero'));
-                return;
-            }
-            if (pos === 'GK' && goals > 1) {
-                showToast(t('toast_m_gk_cs'));
                 return;
             }
             if (pos === 'GK' && goals === 1 && assists > 0) {
@@ -3848,8 +3933,8 @@
 
             document.getElementById('stat-summary-level').innerText = translatedLevelShort;
             document.getElementById('stat-summary-position').innerText = `${t('lbl_post_short')}: ${translatedPosName.toUpperCase()}`;
-
-            // 5. Vygenerování Analytika a radaru chyb
+            // 5. Vygenerování Analytika, formy a radaru chyb
+            renderFormAndSparkline(scopedMatches);
             generateCoachAdvice();
 
             // 6. Vykreslení seznamů historie

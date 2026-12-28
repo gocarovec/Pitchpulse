@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pitchpulse-hud-v40';
+const CACHE_NAME = 'pitchpulse-hud-v41';
 const LOCAL_ASSETS = [
   './',
   './index.html',
@@ -40,17 +40,37 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
-  event.respondWith(
-    fetch(event.request)
-      .then((response) => {
-        if (response && (response.status === 200 || response.type === 'opaque')) {
-          const responseClone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, responseClone);
-          });
-        }
-        return response;
+  const isSameOrigin = event.request.url.startsWith(self.location.origin);
+
+  if (isSameOrigin) {
+    // Cache-first pro lokální app shell (okamžitý start i bez signálu)
+    event.respondWith(
+      caches.match(event.request).then((cached) => {
+        if (cached) return cached;
+        return fetch(event.request).then((response) => {
+          if (response && response.status === 200) {
+            const copy = response.clone();
+            event.waitUntil(caches.open(CACHE_NAME).then((c) => c.put(event.request, copy)));
+          }
+          return response;
+        });
       })
-      .catch(() => caches.match(event.request))
-  );
+    );
+  } else {
+    // Stale-while-revalidate pro externí CDN (Tailwind, Lucide, Google Fonts)
+    event.respondWith(
+      caches.match(event.request).then((cached) => {
+        const networkFetch = fetch(event.request)
+          .then((response) => {
+            if (response && (response.status === 200 || response.type === 'opaque')) {
+              const copy = response.clone();
+              event.waitUntil(caches.open(CACHE_NAME).then((c) => c.put(event.request, copy)));
+            }
+            return response;
+          })
+          .catch(() => cached);
+        return cached || networkFetch;
+      })
+    );
+  }
 });
