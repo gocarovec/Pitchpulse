@@ -672,7 +672,7 @@
                     <button type="button" onclick="exportCsv()" class="w-full bg-slate-900/90 hover:bg-slate-800 border border-cyan-500/30 text-cyan-300 font-mono text-[11px] uppercase tracking-wider py-2 px-3 rounded-lg transition flex items-center justify-center gap-1.5">
                         <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-cyan-400 shrink-0"></i> <span data-i18n="btn_export_csv">Exportovat zápasy (CSV)</span>
                     </button>
-                    <input type="file" id="backup-import" accept=".json,application/json" class="hidden">
+                    <input type="file" id="backup-import" accept=".json,application/json" class="hidden" onchange="handleBackupFile(event)">
                 </div>
             </form>
         </div>
@@ -865,6 +865,7 @@
         // VÍCEJAZYČNÝ SYSTÉM (CZ / EN / SK / BG / AR)
         // ==========================================
         let currentLang = 'cs';
+        let currentTutStep = 0;
 
         const UI_STRINGS = {
             cs: {
@@ -3549,6 +3550,208 @@
             closeProfileModal();
             switchTab('dashboard');
             showToast(t('toast_demo_ok'));
+        }
+
+        // ==========================================
+        // PATCH v4.1.1: chybějící helpery, dialogy a validovaný import
+        // ==========================================
+        const MAX_IMPORT_BYTES = 10 * 1024 * 1024;
+        const MAX_IMPORT_RECORDS = 5000;
+
+        function escapeHTML(value) {
+            return String(value ?? '').replace(/[&<>"']/g, ch => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[ch]));
+        }
+
+        function fillTemplate(str, vars) {
+            return String(str).replace(/\{(\w+)\}/g, (match, key) =>
+                Object.prototype.hasOwnProperty.call(vars, key) ? String(vars[key]) : match);
+        }
+
+        // Vrací frázi pro větu typu "V posledních 5 trénincích na postu…" v každém jazyce.
+        function trainingsPhrase(count) {
+            const n = Math.max(0, Number(count) || 0);
+            const one = n === 1;
+            switch (currentLang) {
+                case 'en': return one ? 'the last training' : `the last ${n} trainings`;
+                case 'sk': return one ? 'poslednom tréningu' : `posledných ${n} tréningoch`;
+                case 'bg': return one ? 'последната тренировка' : `последните ${n} тренировки`;
+                case 'ar': return one ? 'آخر تدريب' : `آخر ${n} تدريبات`;
+                default:   return one ? 'posledním tréninku' : `posledních ${n} trénincích`;
+            }
+        }
+
+        function openWelcomeScreen() {
+            const welcome = document.getElementById('welcome-screen');
+            if (welcome) welcome.classList.remove('hidden');
+            icons();
+        }
+
+        // ---------- Potvrzovací dialog ----------
+        function showConfirmDialog(title, text, onOk, showBackupFirst = false) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-text').textContent = text;
+            document.getElementById('confirm-extra-actions').classList.toggle('hidden', !showBackupFirst);
+
+            // onclick přiřazení nahrazuje předchozí handler, takže se listenery nekumulují
+            document.getElementById('confirm-ok-btn').onclick = () => {
+                hideConfirmDialog();
+                if (typeof onOk === 'function') onOk();
+            };
+            document.getElementById('confirm-cancel-btn').onclick = hideConfirmDialog;
+
+            document.getElementById('confirm-modal').classList.remove('hidden');
+            icons();
+        }
+
+        function hideConfirmDialog() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+        }
+
+        // ---------- Validace záloh ----------
+        const isPlainObject = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+        const isIntIn = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
+        // Hodnocení zápasu je v UI v krocích 0.5
+        const isHalfStepRating = v => typeof v === 'number' && Number.isFinite(v) && v >= 1 && v <= 10 && Math.round(v * 2) === v * 2;
+
+        // Každá funkce vrací klíč existujícího toastu, nebo null pokud je záznam v pořádku.
+        function trainingViolation(tr) {
+            if (!isPlainObject(tr) || !isDateStr(tr.date)) return 'toast_restore_err';
+            if (!isIntIn(tr.rating, 1, 10)) return 'toast_restore_err';
+            if (tr.positionAtTime != null && !hasPos(tr.positionAtTime)) return 'toast_restore_err';
+            if (tr.levelAtTime != null && !LEVEL_KEYS.includes(tr.levelAtTime)) return 'toast_restore_err';
+            if (tr.mistakes !== undefined && (!Array.isArray(tr.mistakes) || tr.mistakes.some(x => typeof x !== 'string'))) return 'toast_restore_err';
+            return null;
+        }
+
+        function gymViolation(g) {
+            if (!isPlainObject(g) || !isDateStr(g.date)) return 'toast_restore_err';
+            if (typeof g.exercise !== 'string' || !g.exercise.trim()) return 'toast_restore_err';
+            return null;
+        }
+
+        // Pravidla odpovídají validaci v UI. U brankáře se `goals` ukládá jako čistá konta
+        // a `assists` jako obdržené góly.
+        function matchViolation(m) {
+            if (!isPlainObject(m) || !isDateStr(m.date)) return 'toast_restore_err';
+            const pos = m.positionAtTime ?? null;
+            if (pos !== null && !hasPos(pos)) return 'toast_restore_err';
+
+            const { minutes, goals, assists, rating } = m;
+            if (!isIntIn(minutes, 0, 130) || !isIntIn(goals, 0, 20) || !isIntIn(assists, 0, 20) || !isHalfStepRating(rating)) {
+                return 'toast_m_range';
+            }
+            if (minutes === 0 && (goals > 0 || assists > 0)) return 'toast_m_zero';
+            if (pos === 'GK') {
+                if (goals > 1) return 'toast_m_gk_cs';                 // max. 1 čisté konto za zápas
+                if (goals === 1 && assists > 0) return 'toast_m_gk_gc'; // čisté konto nelze mít s obdrženými góly
+            }
+            return null;
+        }
+
+        function validateBackupPayload(raw) {
+            if (!isPlainObject(raw)) return { ok: false, reason: 'toast_restore_err' };
+
+            const profile = normalizeProfile(raw.profile);
+            if (!profile) return { ok: false, reason: 'toast_restore_err' };
+
+            const trainings = raw.trainings ?? [];
+            const gymLogs = raw.gymLogs ?? [];
+            const matches = raw.matches ?? [];
+            const lists = [trainings, gymLogs, matches];
+            if (!lists.every(a => Array.isArray(a) && a.length <= MAX_IMPORT_RECORDS)) {
+                return { ok: false, reason: 'toast_restore_err' };
+            }
+
+            // Import je atomický: pokud je jakýkoli záznam neplatný, nic se nepřepíše.
+            let invalidCount = 0;
+            let firstReason = null;
+            const checks = [
+                [trainings, trainingViolation],
+                [gymLogs, gymViolation],
+                [matches, matchViolation]
+            ];
+            for (const [list, check] of checks) {
+                for (const item of list) {
+                    const reason = check(item);
+                    if (reason) {
+                        invalidCount++;
+                        if (!firstReason) firstReason = reason;
+                    }
+                }
+            }
+            if (invalidCount > 0) return { ok: false, reason: firstReason, count: invalidCount };
+
+            return {
+                ok: true,
+                data: {
+                    profile,
+                    trainings: sortChronologically(normalizeList(trainings, normalizeTraining)),
+                    gymLogs: sortChronologically(normalizeList(gymLogs, normalizeGym)),
+                    matches: sortChronologically(normalizeList(matches, normalizeMatch))
+                }
+            };
+        }
+
+        // ---------- Import ----------
+        function importBackup(file) {
+            if (!file) return;
+            if (file.size > MAX_IMPORT_BYTES) {
+                showToast(t('toast_restore_err'));
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = () => {
+                let parsed;
+                try {
+                    parsed = JSON.parse(reader.result);
+                } catch (err) {
+                    showToast(t('toast_restore_err'));
+                    return;
+                }
+
+                const result = validateBackupPayload(parsed);
+                if (!result.ok) {
+                    const base = t(result.reason);
+                    showToast(result.count ? `${base} // ${result.count}×` : base);
+                    console.warn('[import] záloha odmítnuta:', result.reason, result.count ?? '');
+                    return;
+                }
+
+                const d = result.data;
+                showConfirmDialog(
+                    t('dlg_restore_title'),
+                    fillTemplate(t('dlg_restore_body'), {
+                        name: d.profile.name,
+                        tr: d.trainings.length,
+                        m: d.matches.length
+                    }),
+                    () => applyImportedBackup(d)
+                );
+            };
+            reader.onerror = () => showToast(t('toast_restore_err'));
+            reader.readAsText(file);
+        }
+
+        function applyImportedBackup(data) {
+            const ok = commitChange(() => {
+                appState = data;
+                paginationLimits.trainings = PAGE_SIZE;
+                paginationLimits.gymLogs = PAGE_SIZE;
+                paginationLimits.matches = PAGE_SIZE;
+            });
+            if (!ok) return;
+            closeProfileModal();
+            showToast(t('toast_restore_ok'));
+        }
+
+        function handleBackupFile(event) {
+            const input = event.target;
+            const file = input.files && input.files[0];
+            input.value = ''; // umožní znovu vybrat stejný soubor
+            importBackup(file);
         }
 
         // ==========================================
