@@ -2,13 +2,13 @@
 // Změny oproti v4.1: bezpečný precache CDN (no-cors i cors zvlášť),
 // network-first pro HTML, cache jen pro povolené externí originy,
 // správné volání waitUntil.
-
-const CACHE_NAME = 'pitchpulse-hud-v42';
+const CACHE_NAME = 'pitchpulse-hud-v43';
 
 const LOCAL_ASSETS = [
   './',
   './index.html',
-  './manifest.webmanifest'
+  './manifest.webmanifest',
+  './pitchpulse-enhancements.js'
 ];
 
 // 'no-cors' pro <script src> bez atributu crossorigin (Tailwind).
